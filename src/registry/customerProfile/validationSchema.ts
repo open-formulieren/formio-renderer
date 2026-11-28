@@ -53,7 +53,7 @@ export function assertMultipleElementsArray<T>(arr: T[]): asserts arr is Multipl
 const buildDigitalAddressSchema = (
   isRequired: boolean,
   type: DigitalAddressType,
-  addressSchema: z.ZodString
+  addressSchema: z.ZodType<string>
 ) => {
   // normalize empty-ish values like `null`, `undefined`, `''`` to undefined
   const schema: z.ZodType = z.preprocess(

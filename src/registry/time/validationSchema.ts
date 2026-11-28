@@ -36,9 +36,14 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
 
   const requiredMessage = errors?.required || buildRequiredMessage(intl, {fieldLabel: label});
 
-  let innerSchema: z.ZodType = z
-    .string({message: requiredMessage})
-    .time({message: intl.formatMessage(TIME_STRUCTURE_MESSAGE)})
+  const timeStructureMessage = intl.formatMessage(TIME_STRUCTURE_MESSAGE);
+
+  let innerSchema: z.ZodType = z.iso
+    .time({
+      // missing/non-string values are reported as required, other issues are about the
+      // time format
+      error: issue => (issue.code === 'invalid_type' ? requiredMessage : timeStructureMessage),
+    })
     .superRefine((value, ctx) => {
       const min = minTime ? parse(minTime, 'HH:mm', new Date()) : null;
       const max = maxTime ? parse(maxTime, 'HH:mm', new Date()) : null;
@@ -110,7 +115,7 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
   if (multiple) {
     let arraySchema = z.array(schema);
     if (required) {
-      arraySchema = arraySchema.min(1, {message: requiredMessage});
+      arraySchema = arraySchema.min(1, {error: requiredMessage});
     }
     schema = arraySchema;
   }

@@ -346,7 +346,7 @@ export const NoErrorWhileFocus: Story = {
         datetime: null,
       },
       zodSchema: z.object({
-        datetime: z.any().refine(() => false, {message: 'Always invalid'}),
+        datetime: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },
@@ -381,7 +381,7 @@ export const NoErrorWhileFocusInContainer: Story = {
         datetime: null,
       },
       zodSchema: z.object({
-        datetime: z.any().refine(() => false, {message: 'Always invalid'}),
+        datetime: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },
@@ -466,7 +466,7 @@ export const ValidateOnBlur: Story = {
         validateOnBlur: null,
       },
       zodSchema: z.object({
-        validateOnBlur: z.any().refine(() => false, {message: 'Always invalid'}),
+        validateOnBlur: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },

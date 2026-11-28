@@ -24,7 +24,7 @@ export const buildPhoneNumberValidationSchema = (
   let schema = z
     .string(requiredError(customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label})))
     .regex(/^[+0-9][- 0-9]+$/, {
-      message: intl.formatMessage(INVALID_PHONE_NUMBER_MESSAGE),
+      error: intl.formatMessage(INVALID_PHONE_NUMBER_MESSAGE),
     });
 
   if (pattern) {
@@ -33,7 +33,7 @@ export const buildPhoneNumberValidationSchema = (
     if (!normalizedPattern.startsWith('^')) normalizedPattern = `^${normalizedPattern}`;
     if (!normalizedPattern.endsWith('$')) normalizedPattern = `${normalizedPattern}$`;
     schema = schema.regex(new RegExp(normalizedPattern), {
-      message: customPatternMessage || intl.formatMessage(INVALID_PHONE_NUMBER_MESSAGE),
+      error: customPatternMessage || intl.formatMessage(INVALID_PHONE_NUMBER_MESSAGE),
     });
   }
 

@@ -146,7 +146,7 @@ export const ValidateOnChange: Story = {
         validateOnChange: false,
       },
       zodSchema: z.object({
-        validateOnChange: z.any().refine(() => false, {message: 'Always invalid'}),
+        validateOnChange: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },

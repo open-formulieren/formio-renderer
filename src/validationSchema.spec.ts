@@ -89,7 +89,7 @@ describe('getSchemaAtPath', () => {
 describe('validateAt', () => {
   const schema = z.object({
     phoneNumber: z.string().min(10, 'Phone number is too short'),
-    email: z.string().email('Invalid email'),
+    email: z.email('Invalid email'),
   });
 
   test('validates the requested field', async () => {
