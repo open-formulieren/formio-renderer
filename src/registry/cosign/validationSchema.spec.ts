@@ -89,6 +89,6 @@ describe('cosign component validation', () => {
 
     const result = schema.safeParse(undefined);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 });

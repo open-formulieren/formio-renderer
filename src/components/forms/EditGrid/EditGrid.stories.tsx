@@ -363,7 +363,7 @@ export const MarkIncompleteItems: Story = {
       zodSchema: z.object({
         items: z.array(
           z.custom(item => {
-            const isExpanded: boolean | undefined = item[ITEM_EXPANDED_MARKER];
+            const isExpanded = (item as {[ITEM_EXPANDED_MARKER]?: boolean})[ITEM_EXPANDED_MARKER];
             return !isExpanded;
           }, 'Item is not complete!')
         ),

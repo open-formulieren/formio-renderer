@@ -4,7 +4,7 @@ import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const IBAN_INVALID_MESSAGE = defineMessage({
   description: 'Validation error for IBAN that does not pass the mod-97 test.',
@@ -26,10 +26,8 @@ const getValidationSchema: GetValidationSchema<IbanComponentSchema> = (
   const {key, validate = {}, multiple, errors, label} = componentDefinition;
   const {required, plugins = []} = validate;
 
-  let schema: z.ZodFirstPartySchemaTypes = z
-    .string({
-      required_error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
-    })
+  let schema: z.ZodType = z
+    .string(requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label})))
     .refine(isValidIBAN, {message: intl.formatMessage(IBAN_INVALID_MESSAGE)});
 
   if (!required) {
@@ -41,19 +39,20 @@ const getValidationSchema: GetValidationSchema<IbanComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });
   }
 
   if (multiple) {
-    schema = z.array(schema);
+    let arraySchema = z.array(schema);
     if (required) {
-      schema = schema.min(1, {
+      arraySchema = arraySchema.min(1, {
         message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
+    schema = arraySchema;
   }
 
   return {[key]: schema};

@@ -21,9 +21,6 @@ const MAX_COUNT_MESSAGE = defineMessage({
   }.`,
 });
 
-type ValuesObject = z.ZodEffects<z.ZodObject<{[k: string]: z.ZodBoolean}>>;
-type ValidationSchema = ValuesObject | z.ZodUnion<[z.ZodOptional<ValuesObject>, z.ZodNull]>;
-
 const getValidationSchema: GetValidationSchema<SelectboxesComponentSchema> = (
   componentDefinition,
   {intl, validatePlugins}
@@ -33,9 +30,8 @@ const getValidationSchema: GetValidationSchema<SelectboxesComponentSchema> = (
 
   // all properties are required by default - this mirrors the explicit true/false
   // values for each checkbox in Formio
-  let schema: ValidationSchema = z
-    .object(Object.fromEntries(options.map(option => [option.value, z.boolean()])))
-    .strict()
+  const schema = z
+    .strictObject(Object.fromEntries(options.map(option => [option.value, z.boolean()])))
     // run additional validation based on the selected items
     .superRefine(async (val, ctx) => {
       const numChecked = Object.entries(val).filter(([, checked]) => checked).length;
@@ -45,9 +41,9 @@ const getValidationSchema: GetValidationSchema<SelectboxesComponentSchema> = (
       if (minSelectedCount != undefined) {
         if (numChecked < minSelectedCount) {
           ctx.addIssue({
-            code: z.ZodIssueCode.too_small,
+            code: 'too_small',
             minimum: minSelectedCount,
-            type: 'set',
+            origin: 'set',
             inclusive: false,
             message:
               errors?.minSelectedCount || intl.formatMessage(MIN_COUNT_MESSAGE, {minSelectedCount}),
@@ -56,18 +52,18 @@ const getValidationSchema: GetValidationSchema<SelectboxesComponentSchema> = (
       } else if (required && numChecked < 1) {
         // see open-forms-sdk `src/hooks/useZodErrorMap.jsx`
         ctx.addIssue({
-          code: z.ZodIssueCode.invalid_type,
-          received: z.ZodParsedType.undefined,
-          expected: z.ZodParsedType.object,
+          code: 'invalid_type',
+          input: undefined,
+          expected: 'object',
           message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
         });
       }
 
       if (maxSelectedCount != undefined && numChecked > maxSelectedCount) {
         ctx.addIssue({
-          code: z.ZodIssueCode.too_big,
+          code: 'too_big',
           maximum: maxSelectedCount,
-          type: 'set',
+          origin: 'set',
           inclusive: true,
           message:
             errors?.maxSelectedCount || intl.formatMessage(MAX_COUNT_MESSAGE, {maxSelectedCount}),
@@ -78,7 +74,7 @@ const getValidationSchema: GetValidationSchema<SelectboxesComponentSchema> = (
         const message = await validatePlugins(plugins, val);
         if (message) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: message,
           });
         }
@@ -88,11 +84,7 @@ const getValidationSchema: GetValidationSchema<SelectboxesComponentSchema> = (
   // for optional fields, the backend accepts:
   // * missing key entirely (maps to undefined for us, so the '.optional()' case)
   // * `null` value for the component as a whole, rather than an object
-  if (!required) {
-    schema = z.union([schema.optional(), z.null()]);
-  }
-
-  return {[key]: schema};
+  return {[key]: required ? schema : z.union([schema.optional(), z.null()])};
 };
 
 export default getValidationSchema;

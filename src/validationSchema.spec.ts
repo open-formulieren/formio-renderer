@@ -132,7 +132,7 @@ describe('validateAt', () => {
           street: '',
         },
       })
-    ).rejects.toThrow('String must contain at least 1 character(s)');
+    ).rejects.toThrow('Too small: expected string to have >=1 characters');
   });
 
   test('does not throw when the path cannot be fully resolved', async () => {

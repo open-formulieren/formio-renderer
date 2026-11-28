@@ -13,7 +13,7 @@ const getValidationSchema: GetValidationSchema<PhoneNumberComponentSchema> = (
   const {required, pattern, plugins = []} = validate;
 
   // base phone number shape - a more narrow pattern can be specified in the form builder
-  let schema: z.ZodFirstPartySchemaTypes = buildPhoneNumberValidationSchema(
+  const baseSchema = buildPhoneNumberValidationSchema(
     intl,
     label,
     pattern,
@@ -21,30 +21,29 @@ const getValidationSchema: GetValidationSchema<PhoneNumberComponentSchema> = (
     errors?.pattern
   );
 
-  if (required) {
-    schema = schema.min(1, {
-      message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
-    });
-  } else {
-    schema = schema.optional().or(z.literal(''));
-  }
+  let schema: z.ZodType = required
+    ? baseSchema.min(1, {
+        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+      })
+    : baseSchema.optional().or(z.literal(''));
 
   if (plugins.length) {
     schema = schema.superRefine(async (val, ctx) => {
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });
   }
 
   if (multiple) {
-    schema = z.array(schema);
+    let arraySchema = z.array(schema);
     if (required) {
-      schema = schema.min(1, {message: errors?.required});
+      arraySchema = arraySchema.min(1, {message: errors?.required});
     }
+    schema = arraySchema;
   }
 
   return {[key]: schema};

@@ -81,7 +81,7 @@ describe('select component validation', () => {
     const schema = buildValidationSchema(component);
 
     const result = await schema.safeParseAsync(undefined);
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 
   test('allows empty array for non-required multi-select', async () => {
@@ -169,7 +169,7 @@ describe('select component validation', () => {
 
     const result = schema.safeParse([]);
 
-    expect(result.error?.errors[0].message).toBe(
+    expect(result.error?.issues[0].message).toBe(
       'Custom error message for required with multiple: true'
     );
   });

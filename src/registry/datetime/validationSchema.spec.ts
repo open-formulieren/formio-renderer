@@ -59,7 +59,7 @@ describe('datetime component validation', () => {
 
     const result = schema.safeParse(undefined);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 
   test.each([
@@ -93,7 +93,7 @@ describe('datetime component validation', () => {
 
     const result = schema.safeParse('2024-10-69T12:34:56');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for invalid datetime');
+    expect(result.error?.issues[0].message).toBe('Custom error message for invalid datetime');
   });
 
   test('Valid datetime', () => {
@@ -132,7 +132,7 @@ describe('datetime component validation', () => {
 
     const result = schema.safeParse('2023-10-08T12:52');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for min date');
+    expect(result.error?.issues[0].message).toBe('Custom error message for min date');
   });
 
   test.each([
@@ -165,7 +165,7 @@ describe('datetime component validation', () => {
 
     const result = schema.safeParse('2025-10-08T12:52');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for max date');
+    expect(result.error?.issues[0].message).toBe('Custom error message for max date');
   });
 
   test.each([
@@ -219,7 +219,7 @@ describe('datetime component with multiple: true', () => {
 
     const result = schema.safeParse([]);
 
-    expect(result.error?.errors[0].message).toBe(
+    expect(result.error?.issues[0].message).toBe(
       'Custom error message for required with multiple: true'
     );
   });

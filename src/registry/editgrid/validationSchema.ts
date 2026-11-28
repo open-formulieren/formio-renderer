@@ -20,7 +20,7 @@ const getValidationSchema: GetValidationSchema<EditGridComponentSchema> = (
   const {key, label, validate = {}} = componentDefinition;
   const {required, maxLength} = validate;
 
-  let schema: z.ZodFirstPartySchemaTypes = z.array(
+  let arraySchema = z.array(
     // editgrid is always an array of objects. The object themselves are validated
     // when the item is saved (it's a nested Formik state with its own validation
     // schema).
@@ -28,27 +28,27 @@ const getValidationSchema: GetValidationSchema<EditGridComponentSchema> = (
     // need to take into account the field visibility based on the data & clearOnHide
     // behaviour for each individual item, so that'll probably need to be done in a
     // `superRefine` call because not every item has the same schema!
-    z.object({} satisfies MarkedEditGridItem<JSONObject>).passthrough()
+    z.looseObject({} satisfies MarkedEditGridItem<JSONObject>)
   );
   if (required) {
-    schema = schema.min(1, {message: buildRequiredMessage(intl, {fieldLabel: label})});
+    arraySchema = arraySchema.min(1, {message: buildRequiredMessage(intl, {fieldLabel: label})});
   }
 
   if (maxLength != null) {
-    schema = schema.max(maxLength, {
+    arraySchema = arraySchema.max(maxLength, {
       message: intl.formatMessage(EDIT_GRID_MAX_LENGTH_MESSAGE, {maxLength}),
     });
   }
 
-  schema = schema.superRefine((val, ctx) => {
-    // .passthrough produces `any` type, .catchall doesn't provide a good escape hatch
-    // either.
-    const items: MarkedEditGridItem<JSONObject>[] = val;
+  const schema: z.ZodType = arraySchema.superRefine((val, ctx) => {
+    // z.looseObject produces `{[k: string]: unknown}` type, .catchall doesn't provide a
+    // good escape hatch either.
+    const items = val as MarkedEditGridItem<JSONObject>[];
     items.forEach((item, index) => {
       const isOpen = item[ITEM_EXPANDED_MARKER];
       if (isOpen) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: intl.formatMessage({
             description: "Validation error when the edit grid item is still in 'expanded' state.",
             defaultMessage: 'Save all rows before proceeding.',

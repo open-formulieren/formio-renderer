@@ -11,7 +11,7 @@ const getValidationSchema: GetValidationSchema<BsnComponentSchema> = (
   const {key, multiple, validate = {}, errors, label} = componentDefinition;
   const {required, plugins = []} = validate;
 
-  let schema: z.ZodFirstPartySchemaTypes = buildBsnValidationSchema(intl, label, errors?.required);
+  let schema: z.ZodType = buildBsnValidationSchema(intl, label, errors?.required);
   if (!required) {
     schema = schema.or(z.literal('')).optional();
   }
@@ -21,17 +21,18 @@ const getValidationSchema: GetValidationSchema<BsnComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });
   }
 
   if (multiple) {
-    schema = z.array(schema);
+    let arraySchema = z.array(schema);
     if (required) {
-      schema = schema.min(1, {message: errors?.required});
+      arraySchema = arraySchema.min(1, {message: errors?.required});
     }
+    schema = arraySchema;
   }
 
   return {[key]: schema};

@@ -59,7 +59,7 @@ describe('date component validation', () => {
 
     const result = schema.safeParse(undefined);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 
   test.each(['2024-10-69', '2024-15-10', '30-10-2024', '10-30-2024', '2024/01/01', 42, 12.34, ''])(
@@ -82,7 +82,7 @@ describe('date component validation', () => {
 
     const result = schema.safeParse('2024-10-69');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for invalid date');
+    expect(result.error?.issues[0].message).toBe('Custom error message for invalid date');
   });
 
   test('Valid date', () => {
@@ -118,7 +118,7 @@ describe('date component validation', () => {
 
     const result = schema.safeParse('2024-09-09');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for min date');
+    expect(result.error?.issues[0].message).toBe('Custom error message for min date');
   });
 
   test.each([
@@ -148,7 +148,7 @@ describe('date component validation', () => {
 
     const result = schema.safeParse('2024-11-09');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for max date');
+    expect(result.error?.issues[0].message).toBe('Custom error message for max date');
   });
 
   test.each([
@@ -176,7 +176,7 @@ describe('date component validation', () => {
 
     const result = schema.safeParse('2024-09-09');
 
-    expect(result.error?.errors[0].message).toBe(
+    expect(result.error?.issues[0].message).toBe(
       'The date must be later than or equal to July 17, 2025.'
     );
   });
@@ -191,7 +191,7 @@ describe('date component validation', () => {
 
     const result = schema.safeParse('2027-09-09');
 
-    expect(result.error?.errors[0].message).toBe(
+    expect(result.error?.issues[0].message).toBe(
       'The date must be earlier than or equal to July 17, 2026.'
     );
   });
@@ -232,7 +232,7 @@ describe('date component with multiple: true', () => {
 
     const result = schema.safeParse([]);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for multiple required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for multiple required');
   });
 
   test('validates individual items', () => {

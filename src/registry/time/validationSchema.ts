@@ -36,7 +36,7 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
 
   const requiredMessage = errors?.required || buildRequiredMessage(intl, {fieldLabel: label});
 
-  let innerSchema: z.ZodFirstPartySchemaTypes = z
+  let innerSchema: z.ZodType = z
     .string({message: requiredMessage})
     .time({message: intl.formatMessage(TIME_STRUCTURE_MESSAGE)})
     .superRefine((value, ctx) => {
@@ -48,14 +48,14 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
       if (!min || !max) {
         if (min && parsedValue < min) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: errors?.minTime || intl.formatMessage(TIME_MIN_MESSAGE, {minTime}),
           });
         }
 
         if (max && parsedValue > max) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: errors?.maxTime || intl.formatMessage(TIME_MAX_MESSAGE, {maxTime}),
           });
         }
@@ -67,7 +67,7 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
 
           if (isTooEarly || isTooLate) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message:
                 errors?.invalid_time || intl.formatMessage(TIME_PERIOD_MESSAGE, {minTime, maxTime}),
             });
@@ -76,7 +76,7 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
           // Case 3: min boundary is bigger than max boundary (it's the next day. For example min = 08:00, max = 01:00)
           if (parsedValue > max && parsedValue < min) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message:
                 errors?.invalid_time || intl.formatMessage(TIME_PERIOD_MESSAGE, {minTime, maxTime}),
             });
@@ -89,7 +89,7 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
     innerSchema = innerSchema.optional();
   }
 
-  let schema: z.ZodFirstPartySchemaTypes = z.preprocess((value: unknown) => {
+  let schema: z.ZodType = z.preprocess((value: unknown) => {
     // `null` is the empty time value, cast it to undefined as that's what zod expects
     // for 'no value provided' to trigger the 'required' error
     if (value === null) return undefined;
@@ -101,17 +101,18 @@ const getValidationSchema: GetValidationSchema<TimeComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });
   }
 
   if (multiple) {
-    schema = z.array(schema);
+    let arraySchema = z.array(schema);
     if (required) {
-      schema = schema.min(1, {message: requiredMessage});
+      arraySchema = arraySchema.min(1, {message: requiredMessage});
     }
+    schema = arraySchema;
   }
 
   return {[key]: schema};

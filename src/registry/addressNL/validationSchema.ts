@@ -4,7 +4,7 @@ import type {IntlShape} from 'react-intl';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 import {FIELD_LABELS} from './subFields';
 
@@ -48,14 +48,16 @@ const buildPostcodeSchema = (
   intl: IntlShape,
   isRequired: boolean,
   {pattern, message}: PostcodeOptions
-): z.ZodFirstPartySchemaTypes => {
+): z.ZodType => {
   const defaultMessage = intl.formatMessage(POSTCODE_INVALID_MESSAGE);
-  let postcodeSchema: z.ZodFirstPartySchemaTypes = z
-    .string({
-      required_error: buildRequiredMessage(intl, {
-        fieldLabel: intl.formatMessage(FIELD_LABELS.postcode),
-      }),
-    })
+  let postcodeSchema = z
+    .string(
+      requiredError(
+        buildRequiredMessage(intl, {
+          fieldLabel: intl.formatMessage(FIELD_LABELS.postcode),
+        })
+      )
+    )
     // if a custom message is available, show it already as that provides the best
     // feedback
     .regex(DEFAULT_POSTCODE_REGEX, {message: message || defaultMessage});
@@ -66,46 +68,33 @@ const buildPostcodeSchema = (
       message: message || defaultMessage,
     });
   }
-  if (!isRequired) {
-    postcodeSchema = z.union([z.literal(''), postcodeSchema]).optional();
-  }
-  return postcodeSchema;
+  return isRequired ? postcodeSchema : z.union([z.literal(''), postcodeSchema]).optional();
 };
 
-const buildHouseNumberSchema = (
-  intl: IntlShape,
-  isRequired: boolean
-): z.ZodFirstPartySchemaTypes => {
-  let houseNumberSchema: z.ZodFirstPartySchemaTypes = z
-    .string({
-      required_error: buildRequiredMessage(intl, {
-        fieldLabel: intl.formatMessage(FIELD_LABELS.houseNumber),
-      }),
-    })
+const buildHouseNumberSchema = (intl: IntlShape, isRequired: boolean): z.ZodType => {
+  const houseNumberSchema = z
+    .string(
+      requiredError(
+        buildRequiredMessage(intl, {
+          fieldLabel: intl.formatMessage(FIELD_LABELS.houseNumber),
+        })
+      )
+    )
     .regex(HOUSE_NUMBER_REGEX, {
       message: intl.formatMessage(HOUSE_NUMBER_INVALID_MESSAGE),
     });
-  if (!isRequired) {
-    houseNumberSchema = z.union([z.literal(''), houseNumberSchema]).optional();
-  }
-  return houseNumberSchema;
+  return isRequired ? houseNumberSchema : z.union([z.literal(''), houseNumberSchema]).optional();
 };
 
-const buildStreetNameSchema = (
-  intl: IntlShape,
-  isRequired: boolean
-): z.ZodFirstPartySchemaTypes => {
-  let streetNameSchema: z.ZodFirstPartySchemaTypes = z.string();
-  if (isRequired) {
-    streetNameSchema = streetNameSchema.min(1, {
-      message: buildRequiredMessage(intl, {
-        fieldLabel: intl.formatMessage(FIELD_LABELS.streetName),
-      }),
-    });
-  } else {
-    streetNameSchema = streetNameSchema.optional();
-  }
-  return streetNameSchema;
+const buildStreetNameSchema = (intl: IntlShape, isRequired: boolean): z.ZodType => {
+  const streetNameSchema = z.string();
+  return isRequired
+    ? streetNameSchema.min(1, {
+        message: buildRequiredMessage(intl, {
+          fieldLabel: intl.formatMessage(FIELD_LABELS.streetName),
+        }),
+      })
+    : streetNameSchema.optional();
 };
 
 interface CityOptions {
@@ -117,23 +106,18 @@ const buildCitySchema = (
   intl: IntlShape,
   isRequired: boolean,
   {pattern, message}: CityOptions
-): z.ZodFirstPartySchemaTypes => {
+): z.ZodType => {
   const defaultMessage = buildRequiredMessage(intl, {
     fieldLabel: intl.formatMessage(FIELD_LABELS.city),
   });
 
-  let citySchema: z.ZodFirstPartySchemaTypes = z.string();
+  let citySchema = z.string();
   if (pattern) {
     citySchema = citySchema.regex(new RegExp(pattern), {
       message: message || defaultMessage,
     });
   }
-  if (isRequired) {
-    citySchema = citySchema.min(1, {message: defaultMessage});
-  } else {
-    citySchema = citySchema.optional();
-  }
-  return citySchema;
+  return isRequired ? citySchema.min(1, {message: defaultMessage}) : citySchema.optional();
 };
 
 /**
@@ -187,7 +171,7 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
     message: customCityMessage,
   });
 
-  const schema: z.ZodFirstPartySchemaTypes = z
+  const schema: z.ZodType = z
     .object({
       postcode: postcodeSchema,
       houseNumber: houseNumberSchema,
@@ -218,7 +202,7 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
       if (!required && postcodeOrHouseNumberProvided) {
         if (!val.houseNumber) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: buildRequiredMessage(intl, {
               fieldLabel: intl.formatMessage(FIELD_LABELS.houseNumber),
             }),
@@ -228,7 +212,7 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
 
         if (!val.postcode) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: buildRequiredMessage(intl, {
               fieldLabel: intl.formatMessage(FIELD_LABELS.postcode),
             }),
@@ -240,14 +224,14 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
       if (postcodeOrHouseNumberProvided && deriveAddress) {
         if (val.autoPopulated && !val.streetName && !val.city) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: intl.formatMessage(INVALID_AUTOFILL_ADDRESS_MESSAGE),
           });
         }
 
         if (!val.autoPopulated && !val.streetName) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: buildRequiredMessage(intl, {
               fieldLabel: intl.formatMessage(FIELD_LABELS.streetName),
             }),
@@ -257,7 +241,7 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
 
         if (!val.autoPopulated && !val.city) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: buildRequiredMessage(intl, {
               fieldLabel: intl.formatMessage(FIELD_LABELS.city),
             }),
@@ -270,7 +254,7 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
         const message = await validatePlugins(plugins, val);
         if (message) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: message,
           });
         }

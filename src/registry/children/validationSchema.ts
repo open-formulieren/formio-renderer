@@ -7,7 +7,7 @@ import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
 import {buildBsnValidationSchema} from '@/validationSchemas/bsn';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 import {FIELD_LABELS} from './subFields';
 
@@ -31,23 +31,25 @@ const DUPLICATE_BSN_VALUES_MESSAGE = defineMessage({
   defaultMessage: 'The BSN {bsn} is used for multiple children. Each child must have a unique BSN.',
 });
 
-const buildDateOfBirthSchema = (intl: IntlShape): z.ZodFirstPartySchemaTypes => {
+const buildDateOfBirthSchema = (intl: IntlShape): z.ZodType => {
   const today = new Date();
 
   const minDate = subYears(today, 120);
   const maxDate = subDays(today, 1);
 
   const dateSchema = z.coerce
-    .date()
+    .date<string>()
     .min(minDate, {message: intl.formatMessage(DATE_OF_BIRTH_MIN_DATE_MESSAGE)})
     .max(maxDate, {message: intl.formatMessage(DATE_OF_BIRTH_MAX_DATE_MESSAGE)});
 
   return z
-    .string({
-      required_error: buildRequiredMessage(intl, {
-        fieldLabel: intl.formatMessage(FIELD_LABELS.dateOfBirth),
-      }),
-    })
+    .string(
+      requiredError(
+        buildRequiredMessage(intl, {
+          fieldLabel: intl.formatMessage(FIELD_LABELS.dateOfBirth),
+        })
+      )
+    )
     .refine(
       value => {
         const parsed = parseISO(value);
@@ -58,15 +60,17 @@ const buildDateOfBirthSchema = (intl: IntlShape): z.ZodFirstPartySchemaTypes => 
     .pipe(dateSchema);
 };
 
-const buildChildSchema = (intl: IntlShape): z.ZodSchema => {
+const buildChildSchema = (intl: IntlShape): z.ZodType => {
   return z.object({
     bsn: buildBsnValidationSchema(intl, intl.formatMessage(FIELD_LABELS.bsn)),
     firstNames: z
-      .string({
-        required_error: buildRequiredMessage(intl, {
-          fieldLabel: intl.formatMessage(FIELD_LABELS.firstNames),
-        }),
-      })
+      .string(
+        requiredError(
+          buildRequiredMessage(intl, {
+            fieldLabel: intl.formatMessage(FIELD_LABELS.firstNames),
+          })
+        )
+      )
       .min(1),
     dateOfBirth: buildDateOfBirthSchema(intl),
     selected: z.boolean().nullable(),
@@ -84,7 +88,7 @@ const getValidationSchema: GetValidationSchema<ChildrenComponentSchema> = (
   const {key} = componentDefinition;
 
   // Define children schema
-  const childrenSchema: z.ZodFirstPartySchemaTypes = z
+  const childrenSchema: z.ZodType = z
     .array(buildChildSchema(intl))
     .superRefine(async (val: ChildDetails[], ctx) => {
       // Check for duplicate bsn's
@@ -98,7 +102,7 @@ const getValidationSchema: GetValidationSchema<ChildrenComponentSchema> = (
       if (duplicateBsns.length) {
         duplicateBsns.forEach(bsn => {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: intl.formatMessage(DUPLICATE_BSN_VALUES_MESSAGE, {bsn}),
           });
         });

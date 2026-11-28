@@ -59,7 +59,7 @@ describe('number component validation', () => {
 
     const result = schema.safeParse(4);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for min value');
+    expect(result.error?.issues[0].message).toBe('Custom error message for min value');
   });
 
   test('max with custom error message', () => {
@@ -72,7 +72,7 @@ describe('number component validation', () => {
 
     const result = schema.safeParse(12);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for max value');
+    expect(result.error?.issues[0].message).toBe('Custom error message for max value');
   });
 
   test.each([
@@ -100,7 +100,7 @@ describe('number component validation', () => {
 
     const result = schema.safeParse(undefined);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 
   test.each([

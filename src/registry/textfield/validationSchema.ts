@@ -3,7 +3,7 @@ import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const TEXTFIELD_MAX_LENGTH_MESSAGE = defineMessage({
   description: 'Validation error for TEXTFIELD that exceeds max length.',
@@ -22,11 +22,11 @@ const getValidationSchema: GetValidationSchema<TextFieldComponentSchema> = (
   const {key, validate = {}, multiple, errors, label} = componentDefinition;
   const {required, maxLength, pattern, plugins = []} = validate;
 
-  let schema: z.ZodFirstPartySchemaTypes = z.string({
-    required_error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
-  });
+  let stringSchema = z.string(
+    requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label}))
+  );
   if (maxLength != undefined)
-    schema = schema.max(maxLength, {
+    stringSchema = stringSchema.max(maxLength, {
       message:
         errors?.maxLength || intl.formatMessage(TEXTFIELD_MAX_LENGTH_MESSAGE, {field: label}),
     });
@@ -36,34 +36,34 @@ const getValidationSchema: GetValidationSchema<TextFieldComponentSchema> = (
     // Formio implicitly adds the ^ and $ markers to consider the whole value
     if (!normalizedPattern.startsWith('^')) normalizedPattern = `^${normalizedPattern}`;
     if (!normalizedPattern.endsWith('$')) normalizedPattern = `${normalizedPattern}$`;
-    schema = schema.regex(new RegExp(normalizedPattern), {
+    stringSchema = stringSchema.regex(new RegExp(normalizedPattern), {
       message:
         errors?.pattern || intl.formatMessage(TEXTFIELD_WRONG_PATTERN_MESSAGE, {pattern: pattern}),
     });
   }
 
-  if (required) {
-    schema = schema.min(1);
-  } else {
-    schema = schema.optional();
-  }
+  let schema: z.ZodType = required ? stringSchema.min(1) : stringSchema.optional();
 
   if (plugins.length) {
     schema = schema.superRefine(async (val, ctx) => {
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });
   }
 
   if (multiple) {
-    schema = z.array(schema);
+    let arraySchema = z.array(schema);
     if (required) {
-      schema = schema.min(1, errors?.required || buildRequiredMessage(intl, {fieldLabel: label}));
+      arraySchema = arraySchema.min(
+        1,
+        errors?.required || buildRequiredMessage(intl, {fieldLabel: label})
+      );
     }
+    schema = arraySchema;
   }
 
   return {[key]: schema};

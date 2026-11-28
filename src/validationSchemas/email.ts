@@ -2,7 +2,7 @@ import type {IntlShape} from 'react-intl';
 import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
-import {buildRequiredMessage} from './errorMessages';
+import {buildRequiredMessage, requiredError} from './errorMessages';
 
 const INVALID_EMAIL_ADDRESS_MESSAGE = defineMessage({
   description: 'Validation error for invalid email.',
@@ -19,7 +19,5 @@ export const buildEmailValidationSchema = (
   customRequiredMessage: string | undefined = undefined
 ): z.ZodString =>
   z
-    .string({
-      required_error: customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label}),
-    })
+    .string(requiredError(customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label})))
     .email({message: intl.formatMessage(INVALID_EMAIL_ADDRESS_MESSAGE)});

@@ -15,7 +15,10 @@ interface UseVerificationStatus {
 }
 
 // Use a zod schema to validate that the data is `Record<string, Record<string, boolean | undefined>>`
-const EMAIL_VERIFICATION_STATUS_SCHEMA = z.record(z.record(z.boolean().optional()));
+const EMAIL_VERIFICATION_STATUS_SCHEMA = z.record(
+  z.string(),
+  z.record(z.string(), z.boolean().optional())
+);
 
 const isEmailVerificationStatus = (
   possibleStatus: unknown

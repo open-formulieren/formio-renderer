@@ -2,9 +2,7 @@ import type {RadioComponentSchema} from '@open-formulieren/types';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
-
-type ValuesEnum = z.ZodEnum<[string, ...string[]]>;
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const getValidationSchema: GetValidationSchema<RadioComponentSchema> = (
   componentDefinition,
@@ -18,28 +16,23 @@ const getValidationSchema: GetValidationSchema<RadioComponentSchema> = (
 
   // z.enum requires a non empty array in its types
   const [head, ...rest] = enumMembers;
-  let optionsSchema: ValuesEnum | z.ZodOptional<ValuesEnum> = z.enum([head, ...rest]);
-  // if the field is not required, we must allow the undefined option (result of
-  // pre-processing for null and empty strings)
-  if (!required) {
-    optionsSchema = optionsSchema.optional();
-  }
-
+  const optionsSchema = z.enum([head, ...rest]);
   // schema for the bare string base for the option, used for `required` validation
-  let baseSchema: z.ZodOptional<z.ZodString> | z.ZodString = z.string({
-    required_error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
-  });
-  if (!required) {
-    baseSchema = baseSchema.optional();
-  }
+  const baseSchema = z.string(
+    requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label}))
+  );
+  // apply enum/options validation on top of the base schema. If the field is not
+  // required, we must allow the undefined option (result of pre-processing for null and
+  // empty strings)
+  const innerSchema = required
+    ? baseSchema.pipe(optionsSchema)
+    : baseSchema.optional().pipe(optionsSchema.optional());
 
   // transform all empty-ish values (null, undefined, empty string) into `undefined` to
   // signal it's empty.
-  let schema: z.ZodFirstPartySchemaTypes = z.preprocess(
+  let schema: z.ZodType = z.preprocess(
     val => (val == null || val === '' ? undefined : val),
-    baseSchema
-      // apply enum/options validation
-      .pipe(optionsSchema)
+    innerSchema
   );
 
   if (plugins.length) {
@@ -47,7 +40,7 @@ const getValidationSchema: GetValidationSchema<RadioComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });

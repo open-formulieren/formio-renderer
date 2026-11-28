@@ -96,7 +96,7 @@ describe('selectboxes component validation', () => {
 
     const result = await schema.safeParseAsync({option1: false, option2: false});
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 });
 
@@ -128,7 +128,7 @@ describe('selectboxes minimum selected count', () => {
 
     const result = await schema.safeParseAsync({option1: true, option2: false});
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for min selected count');
+    expect(result.error?.issues[0].message).toBe('Custom error message for min selected count');
   });
 
   test('field not required, one selected', async () => {
@@ -234,6 +234,6 @@ describe('selectboxes maximum selected count', () => {
 
     const result = await schema.safeParseAsync({option1: true, option2: true});
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for max selected count');
+    expect(result.error?.issues[0].message).toBe('Custom error message for max selected count');
   });
 });
