@@ -51,7 +51,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
       minute: '2-digit',
     });
     dateSchema = dateSchema.min(minDate, {
-      message:
+      error:
         errors?.minDate ||
         intl.formatMessage(DATETIME_LESS_THAN_MIN_DATE_MESSAGE, {min: minDateString}),
     });
@@ -65,7 +65,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
       minute: '2-digit',
     });
     dateSchema = dateSchema.max(maxDate, {
-      message:
+      error:
         errors?.maxDate ||
         intl.formatMessage(DATETIME_GREATER_THAN_MAX_DATE_MESSAGE, {max: maxDateString}),
     });
@@ -78,7 +78,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
         const parsed = parseISO(value);
         return isValid(parsed);
       },
-      {message: invalidDateMessage}
+      {error: invalidDateMessage}
     )
     .pipe(dateSchema);
 
@@ -108,7 +108,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
     let arraySchema = z.array(schema);
 
     if (required) {
-      arraySchema = arraySchema.min(1, {message: requiredMessage});
+      arraySchema = arraySchema.min(1, {error: requiredMessage});
     }
 
     schema = arraySchema;

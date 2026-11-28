@@ -31,12 +31,12 @@ const getValidationSchema: GetValidationSchema<CurrencyComponentSchema> = (
   );
   if (max != null)
     numberSchema = numberSchema.lte(max, {
-      message:
+      error:
         errors?.max || intl.formatMessage(NUMBER_GREATER_THAN_MAX_MESSAGE, {max: maxFormatted}),
     });
   if (min != null)
     numberSchema = numberSchema.gte(min, {
-      message: errors?.min || intl.formatMessage(NUMBER_LESS_THAN_MIN_MESSAGE, {min: minFormatted}),
+      error: errors?.min || intl.formatMessage(NUMBER_LESS_THAN_MIN_MESSAGE, {min: minFormatted}),
     });
   let schema: z.ZodType = required ? numberSchema : numberSchema.nullable().optional();
 

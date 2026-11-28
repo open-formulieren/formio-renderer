@@ -28,7 +28,7 @@ const getValidationSchema: GetValidationSchema<TextareaComponentSchema> = (
 
   if (maxLength != undefined)
     stringSchema = stringSchema.max(maxLength, {
-      message: errors?.maxLength || intl.formatMessage(TEXTAREA_MAX_LENGTH_MESSAGE),
+      error: errors?.maxLength || intl.formatMessage(TEXTAREA_MAX_LENGTH_MESSAGE),
     });
 
   if (pattern) {
@@ -37,7 +37,7 @@ const getValidationSchema: GetValidationSchema<TextareaComponentSchema> = (
     if (!normalizedPattern.startsWith('^')) normalizedPattern = `^${normalizedPattern}`;
     if (!normalizedPattern.endsWith('$')) normalizedPattern = `${normalizedPattern}$`;
     stringSchema = stringSchema.regex(new RegExp(normalizedPattern), {
-      message: errors?.pattern || intl.formatMessage(TEXTAREA_WRONG_PATTERN_MESSAGE, {pattern}),
+      error: errors?.pattern || intl.formatMessage(TEXTAREA_WRONG_PATTERN_MESSAGE, {pattern}),
     });
   }
 
@@ -58,7 +58,7 @@ const getValidationSchema: GetValidationSchema<TextareaComponentSchema> = (
     let arraySchema = z.array(schema);
     if (required) {
       arraySchema = arraySchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
     schema = arraySchema;

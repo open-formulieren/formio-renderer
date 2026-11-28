@@ -24,7 +24,7 @@ const getValidationSchema: GetValidationSchema<PostcodeComponentSchema> = (
   let schema: z.ZodType = z
     .string(requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label})))
     .regex(POSTCODE_REGEX, {
-      message: errors?.pattern || intl.formatMessage(POSTCODE_INVALID_MESSAGE),
+      error: errors?.pattern || intl.formatMessage(POSTCODE_INVALID_MESSAGE),
     });
   if (!required) schema = schema.or(z.literal('')).optional();
 
@@ -43,7 +43,7 @@ const getValidationSchema: GetValidationSchema<PostcodeComponentSchema> = (
     let arraySchema = z.array(schema);
     if (required) {
       arraySchema = arraySchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
     schema = arraySchema;

@@ -156,7 +156,7 @@ export const ValidateOnChange: Story = {
         validateOnChange: '',
       },
       zodSchema: z.object({
-        validateOnChange: z.any().refine(() => false, {message: 'Always invalid'}),
+        validateOnChange: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },
@@ -188,7 +188,7 @@ export const ValidateOnKeyboardInteraction: Story = {
         radio: '',
       },
       zodSchema: z.object({
-        radio: z.any().refine(() => false, {message: 'Always invalid'}),
+        radio: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },

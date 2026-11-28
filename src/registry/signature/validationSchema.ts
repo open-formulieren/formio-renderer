@@ -23,7 +23,7 @@ const getValidationSchema: GetValidationSchema<SignatureComponentSchema> = (
 
   let schema: z.ZodType = z
     .string(requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label})))
-    .refine(isValidImage, {message: intl.formatMessage(SIGNATURE_INVALID_MESSAGE)});
+    .refine(isValidImage, {error: intl.formatMessage(SIGNATURE_INVALID_MESSAGE)});
   if (!required) {
     schema = schema.or(z.literal('')).optional();
   }

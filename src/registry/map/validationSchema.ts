@@ -54,7 +54,7 @@ const getValidationSchema: GetValidationSchema<MapComponentSchema> = (
 
   if (required) {
     schema = schema.refine(val => !!val, {
-      message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+      error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
     });
   } else {
     schema = schema.or(z.null()).optional();

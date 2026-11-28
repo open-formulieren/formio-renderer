@@ -28,7 +28,7 @@ const getValidationSchema: GetValidationSchema<IbanComponentSchema> = (
 
   let schema: z.ZodType = z
     .string(requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label})))
-    .refine(isValidIBAN, {message: intl.formatMessage(IBAN_INVALID_MESSAGE)});
+    .refine(isValidIBAN, {error: intl.formatMessage(IBAN_INVALID_MESSAGE)});
 
   if (!required) {
     schema = schema.or(z.literal('')).optional();
@@ -49,7 +49,7 @@ const getValidationSchema: GetValidationSchema<IbanComponentSchema> = (
     let arraySchema = z.array(schema);
     if (required) {
       arraySchema = arraySchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
     schema = arraySchema;

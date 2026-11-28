@@ -35,7 +35,7 @@ const getValidationSchema: GetValidationSchema<EmailComponentSchema> = (
     let arraySchema = z.array(schema);
     if (required) {
       arraySchema = arraySchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
     schema = arraySchema;

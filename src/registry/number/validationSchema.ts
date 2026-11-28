@@ -30,11 +30,11 @@ const getValidationSchema: GetValidationSchema<NumberComponentSchema> = (
 
   if (max != null)
     numberSchema = numberSchema.lte(max, {
-      message: errors?.max || intl.formatMessage(NUMBER_GREATER_THAN_MAX_MESSAGE, {max}),
+      error: errors?.max || intl.formatMessage(NUMBER_GREATER_THAN_MAX_MESSAGE, {max}),
     });
   if (min != null)
     numberSchema = numberSchema.gte(min, {
-      message: errors?.min || intl.formatMessage(NUMBER_LESS_THAN_MIN_MESSAGE, {min}),
+      error: errors?.min || intl.formatMessage(NUMBER_LESS_THAN_MIN_MESSAGE, {min}),
     });
   let schema: z.ZodType = required ? numberSchema : numberSchema.nullable().optional();
 

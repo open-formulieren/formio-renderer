@@ -48,7 +48,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
   if (minDate) {
     const minBoundary = startOfDay(parseISO(minDate));
     dateSchema = dateSchema.min(minBoundary, {
-      message:
+      error:
         errors?.minDate ||
         intl.formatMessage(DATE_LESS_THAN_MIN_DATE_MESSAGE, {min: formatDate(minBoundary)}),
     });
@@ -56,7 +56,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
   if (maxDate) {
     const maxBoundary = endOfDay(parseISO(maxDate));
     dateSchema = dateSchema.max(maxBoundary, {
-      message:
+      error:
         errors?.maxDate ||
         intl.formatMessage(DATE_GREATER_THAN_MAX_DATE_MESSAGE, {
           max: formatDate(maxBoundary),
@@ -71,7 +71,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
         const parsed = parseISO(value);
         return isValid(parsed);
       },
-      {message: invalidDateMessage}
+      {error: invalidDateMessage}
     )
     .pipe(dateSchema);
 
@@ -101,7 +101,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
     let arraySchema = z.array(schema);
 
     if (required) {
-      arraySchema = arraySchema.min(1, {message: requiredMessage});
+      arraySchema = arraySchema.min(1, {error: requiredMessage});
     }
 
     schema = arraySchema;

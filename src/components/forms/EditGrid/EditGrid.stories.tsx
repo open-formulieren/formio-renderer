@@ -133,7 +133,7 @@ export const WithIsolation: Story = {
     ),
     validate: async (_: number, values: ItemData) => {
       const schema = z.object({
-        myField: z.string().refine(value => value !== 'Item 1', {message: 'Nooope'}),
+        myField: z.string().refine(value => value !== 'Item 1', {error: 'Nooope'}),
       });
       await validate(schema, values);
     },

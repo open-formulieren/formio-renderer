@@ -23,7 +23,7 @@ const getValidationSchema: GetValidationSchema<LicensePlateComponentSchema> = (
 
   let schema: z.ZodType = z
     .string(requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label})))
-    .regex(LICENSE_PLATE_REGEX, {message: intl.formatMessage(LICENSE_PLATE_INVALID_MESSAGE)});
+    .regex(LICENSE_PLATE_REGEX, {error: intl.formatMessage(LICENSE_PLATE_INVALID_MESSAGE)});
   if (!required) schema = schema.or(z.literal('')).optional();
 
   if (plugins.length) {
@@ -41,7 +41,7 @@ const getValidationSchema: GetValidationSchema<LicensePlateComponentSchema> = (
     let arraySchema = z.array(schema);
     if (required) {
       arraySchema = arraySchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
     schema = arraySchema;

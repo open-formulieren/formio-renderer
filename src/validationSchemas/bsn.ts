@@ -41,7 +41,7 @@ export const buildBsnValidationSchema = (
 ): z.ZodString => {
   return z
     .string(requiredError(customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label})))
-    .length(9, {message: intl.formatMessage(BSN_STRUCTURE_MESSAGE)})
-    .regex(/[0-9]{9}/, {message: intl.formatMessage(BSN_STRUCTURE_MESSAGE)})
-    .refine(isValidBsn, {message: intl.formatMessage(BSN_INVALID_MESSAGE)});
+    .length(9, {error: intl.formatMessage(BSN_STRUCTURE_MESSAGE)})
+    .regex(/[0-9]{9}/, {error: intl.formatMessage(BSN_STRUCTURE_MESSAGE)})
+    .refine(isValidBsn, {error: intl.formatMessage(BSN_INVALID_MESSAGE)});
 };

@@ -27,8 +27,7 @@ const getValidationSchema: GetValidationSchema<TextFieldComponentSchema> = (
   );
   if (maxLength != undefined)
     stringSchema = stringSchema.max(maxLength, {
-      message:
-        errors?.maxLength || intl.formatMessage(TEXTFIELD_MAX_LENGTH_MESSAGE, {field: label}),
+      error: errors?.maxLength || intl.formatMessage(TEXTFIELD_MAX_LENGTH_MESSAGE, {field: label}),
     });
 
   if (pattern) {
@@ -37,7 +36,7 @@ const getValidationSchema: GetValidationSchema<TextFieldComponentSchema> = (
     if (!normalizedPattern.startsWith('^')) normalizedPattern = `^${normalizedPattern}`;
     if (!normalizedPattern.endsWith('$')) normalizedPattern = `${normalizedPattern}$`;
     stringSchema = stringSchema.regex(new RegExp(normalizedPattern), {
-      message:
+      error:
         errors?.pattern || intl.formatMessage(TEXTFIELD_WRONG_PATTERN_MESSAGE, {pattern: pattern}),
     });
   }

@@ -30,7 +30,7 @@ const getValidationSchema: GetValidationSchema<BsnComponentSchema> = (
   if (multiple) {
     let arraySchema = z.array(schema);
     if (required) {
-      arraySchema = arraySchema.min(1, {message: errors?.required});
+      arraySchema = arraySchema.min(1, {error: errors?.required});
     }
     schema = arraySchema;
   }

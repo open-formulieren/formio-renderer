@@ -39,8 +39,8 @@ const buildDateOfBirthSchema = (intl: IntlShape): z.ZodType => {
 
   const dateSchema = z.coerce
     .date<string>()
-    .min(minDate, {message: intl.formatMessage(DATE_OF_BIRTH_MIN_DATE_MESSAGE)})
-    .max(maxDate, {message: intl.formatMessage(DATE_OF_BIRTH_MAX_DATE_MESSAGE)});
+    .min(minDate, {error: intl.formatMessage(DATE_OF_BIRTH_MIN_DATE_MESSAGE)})
+    .max(maxDate, {error: intl.formatMessage(DATE_OF_BIRTH_MAX_DATE_MESSAGE)});
 
   return z
     .string(
@@ -55,7 +55,7 @@ const buildDateOfBirthSchema = (intl: IntlShape): z.ZodType => {
         const parsed = parseISO(value);
         return isValid(parsed);
       },
-      {message: intl.formatMessage(DATE_OF_BIRTH_INVALID_MESSAGE)}
+      {error: intl.formatMessage(DATE_OF_BIRTH_INVALID_MESSAGE)}
     )
     .pipe(dateSchema);
 };

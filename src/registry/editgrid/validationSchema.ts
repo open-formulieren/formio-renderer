@@ -31,12 +31,12 @@ const getValidationSchema: GetValidationSchema<EditGridComponentSchema> = (
     z.looseObject({} satisfies MarkedEditGridItem<JSONObject>)
   );
   if (required) {
-    arraySchema = arraySchema.min(1, {message: buildRequiredMessage(intl, {fieldLabel: label})});
+    arraySchema = arraySchema.min(1, {error: buildRequiredMessage(intl, {fieldLabel: label})});
   }
 
   if (maxLength != null) {
     arraySchema = arraySchema.max(maxLength, {
-      message: intl.formatMessage(EDIT_GRID_MAX_LENGTH_MESSAGE, {maxLength}),
+      error: intl.formatMessage(EDIT_GRID_MAX_LENGTH_MESSAGE, {maxLength}),
     });
   }
 

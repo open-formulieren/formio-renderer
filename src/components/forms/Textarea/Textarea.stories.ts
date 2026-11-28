@@ -154,7 +154,7 @@ export const ValidateOnBlur: Story = {
         validateOnBlur: '',
       },
       zodSchema: z.object({
-        validateOnBlur: z.any().refine(() => false, {message: 'Always invalid'}),
+        validateOnBlur: z.any().refine(() => false, {error: 'Always invalid'}),
       }),
     },
   },

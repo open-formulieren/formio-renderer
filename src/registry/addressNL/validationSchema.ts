@@ -60,12 +60,12 @@ const buildPostcodeSchema = (
     )
     // if a custom message is available, show it already as that provides the best
     // feedback
-    .regex(DEFAULT_POSTCODE_REGEX, {message: message || defaultMessage});
+    .regex(DEFAULT_POSTCODE_REGEX, {error: message || defaultMessage});
   // add the custom pattern *on top of* the default pattern, which is always supposed to
   // be less strict than custom patterns
   if (pattern) {
     postcodeSchema = postcodeSchema.regex(new RegExp(pattern, 'i'), {
-      message: message || defaultMessage,
+      error: message || defaultMessage,
     });
   }
   return isRequired ? postcodeSchema : z.union([z.literal(''), postcodeSchema]).optional();
@@ -81,7 +81,7 @@ const buildHouseNumberSchema = (intl: IntlShape, isRequired: boolean): z.ZodType
       )
     )
     .regex(HOUSE_NUMBER_REGEX, {
-      message: intl.formatMessage(HOUSE_NUMBER_INVALID_MESSAGE),
+      error: intl.formatMessage(HOUSE_NUMBER_INVALID_MESSAGE),
     });
   return isRequired ? houseNumberSchema : z.union([z.literal(''), houseNumberSchema]).optional();
 };
@@ -90,7 +90,7 @@ const buildStreetNameSchema = (intl: IntlShape, isRequired: boolean): z.ZodType 
   const streetNameSchema = z.string();
   return isRequired
     ? streetNameSchema.min(1, {
-        message: buildRequiredMessage(intl, {
+        error: buildRequiredMessage(intl, {
           fieldLabel: intl.formatMessage(FIELD_LABELS.streetName),
         }),
       })
@@ -114,10 +114,10 @@ const buildCitySchema = (
   let citySchema = z.string();
   if (pattern) {
     citySchema = citySchema.regex(new RegExp(pattern), {
-      message: message || defaultMessage,
+      error: message || defaultMessage,
     });
   }
-  return isRequired ? citySchema.min(1, {message: defaultMessage}) : citySchema.optional();
+  return isRequired ? citySchema.min(1, {error: defaultMessage}) : citySchema.optional();
 };
 
 /**
@@ -178,16 +178,14 @@ const getValidationSchema: GetValidationSchema<AddressNLComponentSchema> = (
       houseLetter: z
         .union([
           z.literal(''),
-          z
-            .string()
-            .regex(/^[a-zA-Z]$/, {message: intl.formatMessage(HOUSE_LETTER_INVALID_MESSAGE)}),
+          z.string().regex(/^[a-zA-Z]$/, {error: intl.formatMessage(HOUSE_LETTER_INVALID_MESSAGE)}),
         ])
         .optional(),
       houseNumberAddition: z
         .union([
           z.literal(''),
           z.string().regex(/^([a-zA-Z0-9]){1,4}$/, {
-            message: intl.formatMessage(HOUSE_NUMBER_ADDITION_INVALID_MESSAGE),
+            error: intl.formatMessage(HOUSE_NUMBER_ADDITION_INVALID_MESSAGE),
           }),
         ])
         .optional(),

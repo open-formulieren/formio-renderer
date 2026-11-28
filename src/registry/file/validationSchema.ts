@@ -116,13 +116,13 @@ const buildFileValidationSchema = (
 
   // empty string -> gets turned into undefined by Formik so the .optional is needed.
   const emptyString = z.literal('').optional();
-  let sizeSchema = z.number().positive().finite();
+  let sizeSchema = z.number().positive();
   if (sizeInBytes) {
     const {size, unit} = humanFileSize(sizeInBytes);
     const message = intl.formatMessage(FILE_TOO_LARGE_ERROR, {
       fileMaxSize: intl.formatNumber(size, {style: 'unit', unit}),
     });
-    sizeSchema = sizeSchema.max(sizeInBytes, {message});
+    sizeSchema = sizeSchema.max(sizeInBytes, {error: message});
   }
 
   let typeSchema = z.string();
@@ -155,7 +155,7 @@ const buildFileValidationSchema = (
         );
       },
       {
-        message: intl.formatMessage(INVALID_TYPE_ERROR, {
+        error: intl.formatMessage(INVALID_TYPE_ERROR, {
           allowedTypes: formattedTypeLabels(intl, allowedTypesLabels),
         }),
       }
@@ -171,7 +171,7 @@ const buildFileValidationSchema = (
         state: z
           .string()
           .refine(val => val === 'success', {
-            message: intl.formatMessage({
+            error: intl.formatMessage({
               description:
                 'File upload error message: only successful uploads can be submitted message.',
               defaultMessage: 'The upload must be completed before you can continue.',
@@ -210,7 +210,7 @@ const buildFileValidationSchema = (
           return value.url === value.data.url && value.size === value.data.size;
         },
         {
-          message: intl.formatMessage({
+          error: intl.formatMessage({
             description: 'File upload schema validation: parent/child checks fail message',
             defaultMessage: 'The file upload (meta) data is not consistent.',
           }),
@@ -260,7 +260,7 @@ const getValidationSchema: GetValidationSchema<FileComponentSchema> = (
 
   const schema: z.ZodType = required
     ? arraySchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       })
     : arraySchema.optional();
   return {[key]: schema};

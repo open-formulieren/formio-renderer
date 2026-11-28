@@ -23,7 +23,7 @@ const getValidationSchema: GetValidationSchema<PhoneNumberComponentSchema> = (
 
   let schema: z.ZodType = required
     ? baseSchema.min(1, {
-        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+        error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       })
     : baseSchema.optional().or(z.literal(''));
 
@@ -41,7 +41,7 @@ const getValidationSchema: GetValidationSchema<PhoneNumberComponentSchema> = (
   if (multiple) {
     let arraySchema = z.array(schema);
     if (required) {
-      arraySchema = arraySchema.min(1, {message: errors?.required});
+      arraySchema = arraySchema.min(1, {error: errors?.required});
     }
     schema = arraySchema;
   }
