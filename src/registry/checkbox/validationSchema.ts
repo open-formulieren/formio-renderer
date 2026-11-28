@@ -11,14 +11,14 @@ const getValidationSchema: GetValidationSchema<CheckboxComponentSchema> = (
   const {key, validate = {}, errors, label} = componentDefinition;
   const {required, plugins = []} = validate;
 
-  const schema: z.ZodEffects<z.ZodBoolean> = z.boolean().superRefine(async (val, ctx) => {
+  const schema = z.boolean().superRefine(async (val, ctx) => {
     if (required && !val) {
       // see open-forms-sdk `src/hooks/useZodErrorMap.jsx`
       ctx.addIssue({
-        code: z.ZodIssueCode.invalid_type,
+        code: 'invalid_type',
         // a lie, but required for the error map hook
-        received: z.ZodParsedType.undefined,
-        expected: z.ZodParsedType.boolean,
+        input: undefined,
+        expected: 'boolean',
         message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
@@ -26,7 +26,7 @@ const getValidationSchema: GetValidationSchema<CheckboxComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (message) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: message,
         });
       }

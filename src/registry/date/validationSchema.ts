@@ -4,7 +4,7 @@ import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const INVALID_INPUT_MESSAGE = defineMessage({
   description: 'Invalid input validation error for date field',
@@ -44,7 +44,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
   const requiredMessage = errors?.required || buildRequiredMessage(intl, {fieldLabel: label});
   const invalidDateMessage = errors?.invalid_date || intl.formatMessage(INVALID_INPUT_MESSAGE);
 
-  let dateSchema = z.coerce.date();
+  let dateSchema = z.coerce.date<string>();
   if (minDate) {
     const minBoundary = startOfDay(parseISO(minDate));
     dateSchema = dateSchema.min(minBoundary, {
@@ -64,8 +64,8 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
     });
   }
 
-  let innerSchema: z.ZodFirstPartySchemaTypes = z
-    .string({required_error: requiredMessage})
+  let innerSchema: z.ZodType = z
+    .string(requiredError(requiredMessage))
     .refine(
       value => {
         const parsed = parseISO(value);
@@ -79,7 +79,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
     innerSchema = innerSchema.optional();
   }
 
-  let schema: z.ZodFirstPartySchemaTypes = z.preprocess((value: unknown) => {
+  let schema: z.ZodType = z.preprocess((value: unknown) => {
     // `null` is the empty date value, cast it to undefined as that's what zod expects
     // for 'no value provided' to trigger the 'required' error
     if (value === null) return undefined;
@@ -91,7 +91,7 @@ const getValidationSchema: GetValidationSchema<DateComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });

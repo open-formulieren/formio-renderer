@@ -55,7 +55,7 @@ export interface ItemBodyProps {
   committedValues: JSONObject;
   onItemValuesUpdated: (itemValues: JSONObject) => void;
   onItemErrorsUpdated: (itemErrors: Errors) => void;
-  onValidationSchemaChange: (index: number, schema: z.ZodSchema<JSONObject>) => void;
+  onValidationSchemaChange: (index: number, schema: z.ZodType) => void;
   expanded: boolean;
 }
 

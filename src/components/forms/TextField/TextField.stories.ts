@@ -301,7 +301,9 @@ export const ShowCharCountWithLimit: Story = {
 
       // Trigger the zog validation
       await userEvent.tab();
-      expect(await canvas.findByText('String must contain at most 50 character(s)')).toBeVisible();
+      expect(
+        await canvas.findByText('Too big: expected string to have <=50 characters')
+      ).toBeVisible();
     });
   },
 };

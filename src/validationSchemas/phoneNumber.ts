@@ -2,7 +2,7 @@ import type {IntlShape} from 'react-intl';
 import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const INVALID_PHONE_NUMBER_MESSAGE = defineMessage({
   description: 'Validation error for invalid phone number.',
@@ -22,9 +22,7 @@ export const buildPhoneNumberValidationSchema = (
   customPatternMessage: string | undefined = undefined
 ): z.ZodString => {
   let schema = z
-    .string({
-      required_error: customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label}),
-    })
+    .string(requiredError(customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label})))
     .regex(/^[+0-9][- 0-9]+$/, {
       message: intl.formatMessage(INVALID_PHONE_NUMBER_MESSAGE),
     });

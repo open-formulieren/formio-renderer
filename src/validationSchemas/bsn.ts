@@ -2,7 +2,7 @@ import type {IntlShape} from 'react-intl';
 import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
-import {buildRequiredMessage} from './errorMessages';
+import {buildRequiredMessage, requiredError} from './errorMessages';
 
 const BSN_STRUCTURE_MESSAGE = defineMessage({
   description: 'Validation error describing shape of BSN.',
@@ -38,11 +38,9 @@ export const buildBsnValidationSchema = (
   intl: IntlShape,
   label: string,
   customRequiredMessage: string | undefined = undefined
-): z.ZodFirstPartySchemaTypes => {
+): z.ZodString => {
   return z
-    .string({
-      required_error: customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label}),
-    })
+    .string(requiredError(customRequiredMessage || buildRequiredMessage(intl, {fieldLabel: label})))
     .length(9, {message: intl.formatMessage(BSN_STRUCTURE_MESSAGE)})
     .regex(/[0-9]{9}/, {message: intl.formatMessage(BSN_STRUCTURE_MESSAGE)})
     .refine(isValidBsn, {message: intl.formatMessage(BSN_INVALID_MESSAGE)});

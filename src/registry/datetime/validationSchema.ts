@@ -4,7 +4,7 @@ import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const DATETIME_INVALID_MESSAGE = defineMessage({
   description: 'Invalid input validation error for datetime field',
@@ -41,7 +41,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
   const invalidDateMessage =
     errors?.invalid_datetime || intl.formatMessage(DATETIME_INVALID_MESSAGE);
 
-  let dateSchema = z.coerce.date();
+  let dateSchema = z.coerce.date<string>();
   if (minDate) {
     const minDateString = intl.formatDate(minDate, {
       year: 'numeric',
@@ -71,8 +71,8 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
     });
   }
 
-  let innerSchema: z.ZodFirstPartySchemaTypes = z
-    .string({required_error: requiredMessage})
+  let innerSchema: z.ZodType = z
+    .string(requiredError(requiredMessage))
     .refine(
       value => {
         const parsed = parseISO(value);
@@ -86,7 +86,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
     innerSchema = innerSchema.optional();
   }
 
-  let schema: z.ZodFirstPartySchemaTypes = z.preprocess((value: unknown) => {
+  let schema: z.ZodType = z.preprocess((value: unknown) => {
     // `null` is the empty datetime value, cast it to undefined as that's what zod
     // expects for 'no value provided' to trigger the 'required' error
     if (value === null) return undefined;
@@ -98,7 +98,7 @@ const getValidationSchema: GetValidationSchema<DateTimeComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });

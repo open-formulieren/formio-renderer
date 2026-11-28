@@ -12,39 +12,33 @@ const getValidationSchema: GetValidationSchema<EmailComponentSchema> = (
   const {key, validate = {}, multiple, errors, label} = componentDefinition;
   const {required, plugins = []} = validate;
 
-  let baseSchema: z.ZodFirstPartySchemaTypes = buildEmailValidationSchema(
-    intl,
-    label,
-    errors?.required
-  );
+  let baseSchema: z.ZodType = buildEmailValidationSchema(intl, label, errors?.required);
   if (!required) {
     baseSchema = z.optional(baseSchema);
   }
 
   // normalize empty-ish values like `null`, `undefined`, `''`` to undefined
-  let schema: z.ZodFirstPartySchemaTypes = z.preprocess(
-    val => (val === '' ? undefined : val),
-    baseSchema
-  );
+  let schema: z.ZodType = z.preprocess(val => (val === '' ? undefined : val), baseSchema);
 
   if (plugins.length) {
     schema = schema.superRefine(async (val, ctx) => {
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });
   }
 
   if (multiple) {
-    schema = z.array(schema);
+    let arraySchema = z.array(schema);
     if (required) {
-      schema = schema.min(1, {
+      arraySchema = arraySchema.min(1, {
         message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
       });
     }
+    schema = arraySchema;
   }
 
   return {[key]: schema};

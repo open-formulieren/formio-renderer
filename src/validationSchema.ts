@@ -8,16 +8,16 @@ import type {GetValidationSchemaContext} from '@/registry/types';
 
 import type {JSONObject, JSONValue} from './types';
 
-export type KeySchemaPair = [string, z.ZodFirstPartySchemaTypes];
+export type KeySchemaPair = [string, z.ZodType];
 
 type SchemaTree = {
-  [k: string]: z.ZodFirstPartySchemaTypes | SchemaTree;
+  [k: string]: z.ZodType | SchemaTree;
 };
 
-export type SchemaRecord = Record<string, z.ZodFirstPartySchemaTypes>;
+export type SchemaRecord = Record<string, z.ZodType>;
 
 type ResolvedSchema = {
-  schema: z.ZodSchema;
+  schema: z.ZodType;
   path: string;
 };
 
@@ -41,7 +41,7 @@ export const composeValidationSchemas = (pairs: KeySchemaPair[]): z.ZodObject<z.
   const createZodObject = (tree: SchemaTree): z.ZodObject<z.ZodRawShape> =>
     z.object(
       Object.entries(tree).reduce((acc: SchemaRecord, [key, value]) => {
-        acc[key] = value instanceof z.ZodSchema ? value : createZodObject(value);
+        acc[key] = value instanceof z.ZodType ? value : createZodObject(value);
         return acc;
       }, {} satisfies SchemaRecord)
     );
@@ -73,7 +73,8 @@ export const buildValidationSchema = (
   return composedSchema;
 };
 
-type Schema = z.ZodSchema<JSONObject>;
+// The parsed output is never used, we only care about validation issues.
+type Schema = z.ZodType;
 
 /**
  * Validate an object against a Zod validation schema.
@@ -86,7 +87,7 @@ export const validate = async <T = JSONObject>(schema: Schema, obj: T): Promise<
 
   // transform into validation error
   const error = new ValidationError(result.error.message);
-  error.inner = result.error.errors.map(err => ({
+  error.inner = result.error.issues.map(err => ({
     message: err.message,
     path: err.path.join('.'),
   }));
@@ -226,7 +227,7 @@ export const validateAt = async <T = JSONObject>(
 
   if (result.success) return;
 
-  const allErrors = result.error.errors;
+  const allErrors = result.error.issues;
   const parentError = allErrors.find(err => err.path.length === 0);
 
   const error = new ValidationError(result.error.message);
@@ -341,12 +342,13 @@ export const fallbackValidatePlugin: ValidatePluginCallback = async () => ({
 export const validatePlugins = async (
   validatePlugin: ValidatePluginCallback,
   plugins: string[],
-  value: JSONValue | undefined
+  value: unknown
 ): Promise<string | undefined> => {
   // there's no point in validating empty (undefined, null, '') values, so skip that.
   if (!value) return undefined;
 
-  const promises = plugins.map(plugin => validatePlugin(plugin, value));
+  // the value comes from the (JSON) form state and has been parsed by zod already
+  const promises = plugins.map(plugin => validatePlugin(plugin, value as JSONValue));
   const results = await Promise.all(promises);
   const anyValid = results.some(result => result.valid);
   if (anyValid) return undefined;

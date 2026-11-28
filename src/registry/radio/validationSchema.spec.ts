@@ -88,7 +88,7 @@ describe('radio component validation', () => {
 
       const result = await schema.safeParseAsync(value);
 
-      expect(result.error?.errors[0].message).toBe('Custom error message for required');
+      expect(result.error?.issues[0].message).toBe('Custom error message for required');
     }
   );
 

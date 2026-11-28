@@ -6,7 +6,7 @@ import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
 import {buildBsnValidationSchema} from '@/validationSchemas/bsn';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 import {FIELD_LABELS} from './subFields';
 
@@ -25,23 +25,25 @@ const DATE_OF_BIRTH_INVALID_MESSAGE = defineMessage({
   defaultMessage: 'The format of the date of birth is incorrect.',
 });
 
-const buildDateOfBirthSchema = (intl: IntlShape): z.ZodFirstPartySchemaTypes => {
+const buildDateOfBirthSchema = (intl: IntlShape): z.ZodType => {
   const today = new Date();
 
   const minDate = subYears(today, 120);
   const maxDate = subDays(today, 1);
 
   const dateSchema = z.coerce
-    .date()
+    .date<string>()
     .min(minDate, {message: intl.formatMessage(DATE_OF_BIRTH_MIN_DATE_MESSAGE)})
     .max(maxDate, {message: intl.formatMessage(DATE_OF_BIRTH_MAX_DATE_MESSAGE)});
 
   return z
-    .string({
-      required_error: buildRequiredMessage(intl, {
-        fieldLabel: intl.formatMessage(FIELD_LABELS.dateOfBirth),
-      }),
-    })
+    .string(
+      requiredError(
+        buildRequiredMessage(intl, {
+          fieldLabel: intl.formatMessage(FIELD_LABELS.dateOfBirth),
+        })
+      )
+    )
     .refine(
       value => {
         const parsed = parseISO(value);

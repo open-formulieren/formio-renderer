@@ -68,13 +68,13 @@ export interface GetValidationSchemaContext {
    *
    * If there are no validation errors, the return value is `undefined`.
    */
-  validatePlugins: (plugins: string[], value: JSONValue | undefined) => Promise<string | undefined>;
+  validatePlugins: (plugins: string[], value: unknown) => Promise<string | undefined>;
 }
 
 export type GetValidationSchema<S> = (
   componentDefinition: S,
   context: GetValidationSchemaContext
-) => Record<string, z.ZodFirstPartySchemaTypes>;
+) => Record<string, z.ZodType>;
 
 export interface VisibilityContext {
   /**

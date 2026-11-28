@@ -54,14 +54,12 @@ const buildDigitalAddressSchema = (
   isRequired: boolean,
   type: DigitalAddressType,
   addressSchema: z.ZodString
-): z.ZodDiscriminatedUnionOption<'type'> => {
-  let schema: z.ZodFirstPartySchemaTypes = addressSchema;
-  if (!isRequired) {
-    schema = z.optional(schema);
-  }
-
+) => {
   // normalize empty-ish values like `null`, `undefined`, `''`` to undefined
-  schema = z.preprocess(val => (val === '' ? undefined : val), schema);
+  const schema: z.ZodType = z.preprocess(
+    val => (val === '' ? undefined : val),
+    isRequired ? addressSchema : addressSchema.optional()
+  );
 
   return z.strictObject({
     type: z.literal(type),
@@ -73,7 +71,7 @@ const buildDigitalAddressSchema = (
 type DigitalAddressSchemaBuilder = (
   intl: IntlShape,
   required: boolean
-) => z.ZodDiscriminatedUnionOption<'type'>;
+) => ReturnType<typeof buildDigitalAddressSchema>;
 
 /**
  * Build a validation schema for a digital address of type `email`.
@@ -117,7 +115,7 @@ const getValidationSchema: GetValidationSchema<CustomerProfileComponentSchema> =
     return schemaBuilder(intl, requiredSubfields);
   });
 
-  let schema: z.ZodFirstPartySchemaTypes;
+  let schema: z.ZodType;
   if (digitalAddressSchemas.length === 1) {
     // If there's only one digital address type, we can tell Zod that every item must
     // follow that schema.
@@ -138,7 +136,7 @@ const getValidationSchema: GetValidationSchema<CustomerProfileComponentSchema> =
     const hasAtLeastOneDigitalAddress = items.some(item => !!item.address);
     if (required && !hasAtLeastOneDigitalAddress) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: intl.formatMessage(REQUIRED_PROFILE_MESSAGE),
       });
     }
@@ -159,7 +157,7 @@ const getValidationSchema: GetValidationSchema<CustomerProfileComponentSchema> =
     if (duplicateAddressTypes.length) {
       duplicateAddressTypes.forEach(digitalAddressType => {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: intl.formatMessage(DUPLICATE_DIGITAL_ADDRESS_TYPES_MESSAGE, {
             digitalAddressType,
           }),

@@ -3,7 +3,7 @@ import {defineMessage} from 'react-intl';
 import {z} from 'zod';
 
 import type {GetValidationSchema} from '@/registry/types';
-import {buildRequiredMessage} from '@/validationSchemas/errorMessages';
+import {buildRequiredMessage, requiredError} from '@/validationSchemas/errorMessages';
 
 const NUMBER_GREATER_THAN_MAX_MESSAGE = defineMessage({
   description: 'Validation error for number greater than maximum value.',
@@ -26,26 +26,26 @@ const getValidationSchema: GetValidationSchema<CurrencyComponentSchema> = (
   const maxFormatted = max && numberFormat.format(max);
   const minFormatted = min && numberFormat.format(min);
 
-  let schema: z.ZodFirstPartySchemaTypes = z.number({
-    required_error: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
-  });
+  let numberSchema = z.number(
+    requiredError(errors?.required || buildRequiredMessage(intl, {fieldLabel: label}))
+  );
   if (max != null)
-    schema = schema.lte(max, {
+    numberSchema = numberSchema.lte(max, {
       message:
         errors?.max || intl.formatMessage(NUMBER_GREATER_THAN_MAX_MESSAGE, {max: maxFormatted}),
     });
   if (min != null)
-    schema = schema.gte(min, {
+    numberSchema = numberSchema.gte(min, {
       message: errors?.min || intl.formatMessage(NUMBER_LESS_THAN_MIN_MESSAGE, {min: minFormatted}),
     });
-  if (!required) schema = schema.nullable().optional();
+  let schema: z.ZodType = required ? numberSchema : numberSchema.nullable().optional();
 
   if (plugins.length) {
     schema = schema.superRefine(async (val, ctx) => {
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });

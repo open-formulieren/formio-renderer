@@ -267,7 +267,7 @@ const FormValuesObserver: React.FC<Required<Pick<FormioFormProps, 'onChange'>>> 
 };
 
 export type InnerFormioFormProps = Pick<FormioFormProps, 'components' | 'id' | 'children'> & {
-  onValidationSchemaChange: (schema: z.ZodSchema<JSONObject>) => void;
+  onValidationSchemaChange: (schema: z.ZodType) => void;
   validatePluginCallback: Required<FormioFormProps>['validatePluginCallback'];
 };
 

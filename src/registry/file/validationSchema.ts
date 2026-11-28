@@ -125,7 +125,7 @@ const buildFileValidationSchema = (
     sizeSchema = sizeSchema.max(sizeInBytes, {message});
   }
 
-  let typeSchema: z.ZodString | z.ZodEffects<z.ZodString> = z.string();
+  let typeSchema = z.string();
   // empty mime types array or wildcard inside it imply that any file type is allowed
   if (allowedMimeTypes.length !== 0 && !allowedMimeTypes.includes('*')) {
     // break out mime types in partial and fully qualified mimetypes so that we can do
@@ -190,12 +190,12 @@ const buildFileValidationSchema = (
         type: typeSchema.optional(),
         // `blob://` protocol for temporary local urls, `http(s)://` for files persisted to
         // the backend.
-        url: z.string().url(),
+        url: z.url(),
         // nested data object, copied over from Formio but we don't really know why they need
         // this in the first place? Might be polymorphic related to `storage`.
         data: z.object({
           // expected to be identical to the parent `url` property.
-          url: z.string().url(),
+          url: z.url(),
           form: emptyString,
           name: z.string(), // not identical to parent property
           // identical to parent property, which is validated more strictly
@@ -239,21 +239,30 @@ const getValidationSchema: GetValidationSchema<FileComponentSchema> = (
     fileTypeConfiguration
   );
 
-  let schema: z.ZodFirstPartySchemaTypes = z.array(fileSchema);
+  let arraySchema = z.array(fileSchema);
   if (maxNumberOfFiles != null) {
     const limit = maxNumberOfFiles ?? 1;
-    schema = schema.max(limit, {
-      message: intl.formatMessage(TOO_MANY_FILES_ERROR, {maxNumberOfFiles: limit}),
+    // Don't use `.max(limit)` - zod short-circuits oversized arrays on max length checks
+    // without validating the individual items, but we want to display the file-level
+    // errors too.
+    arraySchema = arraySchema.superRefine((files, ctx) => {
+      if (files.length <= limit) return;
+      ctx.addIssue({
+        code: 'too_big',
+        origin: 'array',
+        maximum: limit,
+        inclusive: true,
+        input: files,
+        message: intl.formatMessage(TOO_MANY_FILES_ERROR, {maxNumberOfFiles: limit}),
+      });
     });
   }
 
-  if (required) {
-    schema = schema.min(1, {
-      message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
-    });
-  } else {
-    schema = schema.optional();
-  }
+  const schema: z.ZodType = required
+    ? arraySchema.min(1, {
+        message: errors?.required || buildRequiredMessage(intl, {fieldLabel: label}),
+      })
+    : arraySchema.optional();
   return {[key]: schema};
 };
 

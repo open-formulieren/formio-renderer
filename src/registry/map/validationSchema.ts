@@ -40,7 +40,7 @@ const getValidationSchema: GetValidationSchema<MapComponentSchema> = (
   const {required, plugins = []} = validate;
 
   // start with z.null, we check validate.required manually in a refine step.
-  let schema: z.ZodFirstPartySchemaTypes = z.null();
+  let schema: z.ZodType = z.null();
   // build the schema based on allowed interactions
   if (interactions.marker) {
     schema = schema.or(pointSchema);
@@ -65,7 +65,7 @@ const getValidationSchema: GetValidationSchema<MapComponentSchema> = (
       const message = await validatePlugins(plugins, val);
       if (!message) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: message,
       });
     });

@@ -62,7 +62,7 @@ describe('textarea component validation', () => {
 
     const result = schema.safeParse(undefined);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 
   test.each([
@@ -107,7 +107,7 @@ describe('textarea component validation', () => {
 
     const result = schema.safeParse('124abc');
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for pattern');
+    expect(result.error?.issues[0].message).toBe('Custom error message for pattern');
   });
 
   test.each([
@@ -161,7 +161,7 @@ describe('textarea component with multiple: true', () => {
 
     const result = schema.safeParse([]);
 
-    expect(result.error?.errors[0].message).toBe(
+    expect(result.error?.issues[0].message).toBe(
       'Custom error message for required and multiple: true'
     );
   });

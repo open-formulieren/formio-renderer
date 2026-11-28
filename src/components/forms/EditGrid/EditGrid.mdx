@@ -80,7 +80,7 @@ const schema = z
     items.forEach((item, index) => {
       if (item[ITEM_EXPANDED_MARKER]) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: 'Save all rows before proceeding.',
           path: [index],
         });

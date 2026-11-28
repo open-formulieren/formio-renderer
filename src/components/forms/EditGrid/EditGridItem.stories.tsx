@@ -117,7 +117,9 @@ export const IsolatedModeWithZodSchema: Story = {
     await userEvent.click(inputField);
     await userEvent.tab();
 
-    expect(await canvas.findByText('String must contain at most 5 character(s)')).toBeVisible();
+    expect(
+      await canvas.findByText('Too big: expected string to have <=5 characters')
+    ).toBeVisible();
   },
 };
 

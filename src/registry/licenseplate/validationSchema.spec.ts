@@ -73,7 +73,7 @@ describe('license plate component validation', () => {
 
     const result = schema.safeParse(undefined);
 
-    expect(result.error?.errors[0].message).toBe('Custom error message for required');
+    expect(result.error?.issues[0].message).toBe('Custom error message for required');
   });
 
   test.each([
@@ -130,7 +130,7 @@ describe('licenseplate component with multiple: true', () => {
 
     const result = schema.safeParse([]);
 
-    expect(result.error?.errors[0].message).toBe(
+    expect(result.error?.issues[0].message).toBe(
       'Custom error message for required with multiple: true'
     );
   });
