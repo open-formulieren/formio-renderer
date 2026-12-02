@@ -179,7 +179,17 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
                   ref={refs.setPositionReference}
                   name={name}
                   value={textboxValue}
-                  onChange={onChange}
+                  onChange={event => {
+                    onChange(event);
+
+                    // Attempt to create a date object using the locale meta. If we were
+                    // able to create a date object, format it to an ISO-8601 string and
+                    // set it as the field value.
+                    const date = parseDate(event.target.value, dateLocaleMeta);
+                    if (date) {
+                      setValue(formatISO(date, {representation: 'date'}));
+                    }
+                  }}
                   onBlur={event => {
                     const value = event.target.value;
                     // Attempt to create a date object using the locale meta
