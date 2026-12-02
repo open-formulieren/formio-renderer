@@ -76,6 +76,37 @@ export const DatePicker: Story = {
   },
 };
 
+export const SelectDate: Story = {
+  decorators: [withMockDate],
+  args: {
+    widget: 'datePicker',
+    name: 'date',
+    label: 'Date',
+    isReadOnly: false,
+    isRequired: true,
+  },
+  parameters: {
+    mockDate: new Date('2025-09-29T12:00:00+02:00'),
+  },
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+
+    // Open the datepicker widget
+    const dateField = canvas.getByLabelText('Date');
+    await userEvent.click(canvas.getByRole('button', {name: 'Toon/verberg de kalender'}));
+    expect(canvas.getByRole('dialog')).toBeVisible();
+
+    // Select a specific date
+    const date = await canvas.findByRole('button', {name: 'donderdag 18 september 2025'});
+    await userEvent.click(date);
+
+    // After selecting a date, the datepicker widget should automatically close
+    expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+
+    expect(dateField).toHaveDisplayValue('18-9-2025');
+  },
+};
+
 export const DatePickerWithEnglishLocale: Story = {
   args: {
     widget: 'datePicker',
@@ -447,17 +478,22 @@ export const ValidateOnBlur: Story = {
       }),
     },
   },
-  play: async ({canvasElement}) => {
+  play: async ({canvasElement, step}) => {
     const canvas = within(canvasElement);
 
     const date = canvas.getByLabelText('Validate on blur');
     expect(date).not.toHaveAttribute('aria-invalid');
 
-    await userEvent.type(date, '20-04-2026');
-    expect(date).toHaveFocus();
+    await step('Manually insert date value', async () => {
+      await userEvent.type(date, '20-04-2026');
+      expect(date).toHaveFocus();
+      expect(canvas.queryByText('Always invalid')).not.toBeInTheDocument();
+    });
 
-    date.blur();
-    expect(await canvas.findByText('Always invalid')).toBeVisible();
-    expect(date).toHaveAttribute('aria-invalid', 'true');
+    await step('Blur input and trigger validation', async () => {
+      date.blur();
+      expect(await canvas.findByText('Always invalid')).toBeVisible();
+      expect(date).toHaveAttribute('aria-invalid', 'true');
+    });
   },
 };
