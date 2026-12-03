@@ -3,7 +3,13 @@ import {expect, within} from 'storybook/test';
 
 import Icon from '@/components/icons';
 
-import {Button, PrimaryActionButton, SecondaryActionButton, SubtleButton} from './Button';
+import {
+  Button,
+  LinkButton,
+  PrimaryActionButton,
+  SecondaryActionButton,
+  SubtleButton,
+} from './Button';
 
 export default {
   title: 'Internal API / Button',
@@ -57,5 +63,11 @@ export const Secondary: StoryObj<typeof SecondaryActionButton> = {
 export const Subtle: StoryObj<typeof SubtleButton> = {
   render: args => {
     return <SubtleButton {...args} />;
+  },
+};
+
+export const Link: StoryObj<typeof LinkButton> = {
+  render: args => {
+    return <LinkButton {...args} />;
   },
 };

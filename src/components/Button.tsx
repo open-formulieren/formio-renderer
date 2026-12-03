@@ -8,6 +8,8 @@ import {
   // eslint-disable-next-line no-restricted-imports
   SubtleButton as UtrechtSubtleButton,
 } from '@utrecht/button-react';
+// eslint-disable-next-line no-restricted-imports
+import {LinkButton as UtrechtLinkButton} from '@utrecht/component-library-react';
 import {clsx} from 'clsx';
 import {forwardRef} from 'react';
 
@@ -59,3 +61,4 @@ export const SecondaryActionButton = withAccessibleDisabledProp(
   UtrechtSecondaryActionButton as typeof UtrechtButton
 );
 export const SubtleButton = withAccessibleDisabledProp(UtrechtSubtleButton as typeof UtrechtButton);
+export const LinkButton = withAccessibleDisabledProp(UtrechtLinkButton);

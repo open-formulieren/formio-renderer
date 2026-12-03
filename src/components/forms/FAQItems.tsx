@@ -1,9 +1,10 @@
 import type {FAQItem as FAQItemType} from '@open-formulieren/types';
-import {HTMLContent, LinkButton, Icon as UtrechtIcon} from '@utrecht/component-library-react';
+import {HTMLContent, Icon as UtrechtIcon} from '@utrecht/component-library-react';
 import Modal from 'components/modal';
 import DOMPurify from 'dompurify';
 import {useMemo, useState} from 'react';
 
+import {LinkButton} from '@/components/Button';
 import Icon from '@/components/icons';
 
 import './FAQItem.scss';
