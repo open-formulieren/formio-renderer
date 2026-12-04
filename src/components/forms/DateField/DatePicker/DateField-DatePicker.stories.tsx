@@ -447,17 +447,22 @@ export const ValidateOnBlur: Story = {
       }),
     },
   },
-  play: async ({canvasElement}) => {
+  play: async ({canvasElement, step}) => {
     const canvas = within(canvasElement);
 
     const date = canvas.getByLabelText('Validate on blur');
     expect(date).not.toHaveAttribute('aria-invalid');
 
-    await userEvent.type(date, '20-04-2026');
-    expect(date).toHaveFocus();
+    await step('Manually insert date value', async () => {
+      await userEvent.type(date, '20-04-2026');
+      expect(date).toHaveFocus();
+      expect(canvas.queryByText('Always invalid')).not.toBeInTheDocument();
+    });
 
-    date.blur();
-    expect(await canvas.findByText('Always invalid')).toBeVisible();
-    expect(date).toHaveAttribute('aria-invalid', 'true');
+    await step('Blur input and trigger validation', async () => {
+      date.blur();
+      expect(await canvas.findByText('Always invalid')).toBeVisible();
+      expect(date).toHaveAttribute('aria-invalid', 'true');
+    });
   },
 };

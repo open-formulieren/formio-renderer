@@ -3,7 +3,7 @@ import {Textbox} from '@utrecht/textbox-react';
 import {clsx} from 'clsx';
 import {formatISO} from 'date-fns';
 import {useField, useFormikContext} from 'formik';
-import {useId} from 'react';
+import {useId, useState} from 'react';
 import {useIntl} from 'react-intl';
 
 import {DatePicker, DatePickerRoot, DatePickerTrigger} from '@/components/forms/DatePicker';
@@ -120,6 +120,14 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
     useField<DateValue>(name);
   const dateLocaleMeta = useDateLocaleMeta();
 
+  const formatTextboxValue = (value: Date | string): string =>
+    formatDate(value, {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    });
+  const [textboxValue, setTextboxValue] = useState<string>(value ? formatTextboxValue(value) : '');
+
   const placeholderMap = {
     day: formatMessage(PART_PLACEHOLDERS.day),
     month: formatMessage(PART_PLACEHOLDERS.month),
@@ -134,14 +142,6 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   // successfully parsed into a date object, format it according to the locale and use as the
   // textbox value. Otherwise, just use the field value directly.
   const currentDate = parseDate(value);
-  const textboxValue =
-    currentDate !== null
-      ? formatDate(currentDate, {
-          year: 'numeric',
-          month: 'numeric',
-          day: 'numeric',
-        })
-      : (value ?? '');
 
   const calendarEvents: React.ComponentProps<typeof DatePickerCalendar>['events'] = disabledDates
     ? disabledDates.map(date => ({
@@ -179,7 +179,18 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
                   ref={refs.setPositionReference}
                   name={name}
                   value={textboxValue}
-                  onChange={onChange}
+                  onChange={event => {
+                    onChange(event);
+                    setTextboxValue(event.target.value);
+
+                    // Attempt to create a date object using the locale meta. If we were
+                    // able to create a date object, format it to an ISO-8601 string and
+                    // set it as the field value.
+                    const date = parseDate(event.target.value, dateLocaleMeta);
+                    if (date) {
+                      setValue(formatISO(date, {representation: 'date'}));
+                    }
+                  }}
                   onBlur={event => {
                     const value = event.target.value;
                     // Attempt to create a date object using the locale meta
@@ -188,7 +199,9 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
                     // as the field value. Otherwise, just set the entered value to the field directly.
                     // It's up to the validation libraries to check it.
                     const newValue = date ? formatISO(date, {representation: 'date'}) : value;
+                    const newTextboxValue = date ? formatTextboxValue(date) : value;
                     setValue(newValue);
+                    setTextboxValue(newTextboxValue);
                     onBlur(event);
                   }}
                   className="utrecht-textbox--openforms"
