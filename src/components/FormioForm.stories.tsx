@@ -1,5 +1,6 @@
 import type {
   CheckboxComponentSchema,
+  DateComponentSchema,
   FieldsetComponentSchema,
   TextFieldComponentSchema,
 } from '@open-formulieren/types';
@@ -809,7 +810,7 @@ export const ValidationForMultipleDateComponents: Story = {
           required: false,
         },
         openForms: {widget: 'datePicker'},
-      },
+      } satisfies DateComponentSchema,
       {
         id: 'dateRequired',
         type: 'date',
@@ -819,7 +820,7 @@ export const ValidationForMultipleDateComponents: Story = {
           required: true,
         },
         openForms: {widget: 'datePicker'},
-      },
+      } satisfies DateComponentSchema,
     ],
   },
   play: async ({canvasElement}) => {
@@ -861,5 +862,30 @@ export const ScrollsFirstErrorIntoView: Story = {
     for (const errorNode of errors) {
       expect(errorNode).toBeVisible();
     }
+  },
+};
+
+export const FormatDateComponentValueOnChange: Story = {
+  args: {
+    components: [
+      {
+        id: 'date',
+        type: 'date',
+        key: 'date',
+        label: 'Date',
+        openForms: {widget: 'datePicker'},
+      } satisfies DateComponentSchema,
+    ],
+  },
+  play: async ({canvasElement, args}) => {
+    const canvas = within(canvasElement);
+
+    const date = canvas.getByLabelText('Date');
+    await userEvent.type(date, '08/29/2025');
+    expect(date).toHaveDisplayValue('08/29/2025');
+
+    // Ensure that the date is formatted as an ISO-8601 string on form change
+    const onChange = args.onChange;
+    expect(onChange).toHaveBeenCalledWith({date: '2025-08-29'});
   },
 };

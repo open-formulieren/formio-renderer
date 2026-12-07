@@ -778,7 +778,9 @@ export const ValidateSelectedDatePicker: ValidationStory = {
     await userEvent.click(await canvas.findByRole('button', {name: 'Friday 24 April 2026'}));
 
     // Date field should not be invalid
-    expect(canvas.getByLabelText('Date')).not.toHaveAttribute('aria-invalid');
+    const dateField = canvas.getByLabelText('Date');
+    expect(dateField).not.toHaveAttribute('aria-invalid');
+    expect(dateField).toHaveDisplayValue('4/24/2026');
 
     // Submit
     await userEvent.click(canvas.getByRole('button', {name: 'Submit'}));
@@ -823,6 +825,7 @@ export const ValidateSelectedWithInitialErrorDatePicker: ValidationStory = {
 
     // Date field should not be invalid
     expect(dateField).not.toHaveAttribute('aria-invalid');
+    expect(dateField).toHaveDisplayValue('4/24/2026');
 
     // Submit
     await userEvent.click(submit);
