@@ -75,11 +75,27 @@ export const ContentWithVariant: Story = {
       type: 'content',
       key: 'my.content',
       html: `<p>Lorem ipsum <a href="#">dolor</a> sit amet, consectetur adipiscing elit.
-        Quisque a felis ante. Nunc dictum, dui et scelerisque euismod, ex dui sodales 
+        Quisque a felis ante. Nunc dictum, dui et scelerisque euismod, ex dui sodales
         magna, quis vehicula nulla justo sed urna. <strong>Integer</strong> maximus
         tempus tellus vel commodo. <br>Orci varius <i>natoque</i> penatibus et magnis
         dis parturient montes.</p>`,
       customClass: 'success',
+    } satisfies ContentComponentSchema,
+  },
+};
+
+export const ContentWithStyling: Story = {
+  args: {
+    componentDefinition: {
+      id: 'content',
+      type: 'content',
+      key: 'content',
+      html: `
+        <style nonce="foo"> #nonce-foo {text-align:center;} #nonce-bar {color:#e6e64c;}</style>
+        <p id="nonce-foo">Centered text</p>
+        <p>Normal text</p>
+        <p><span id="nonce-bar"><i><strong>Bold and cursive yellow text</strong></i></span></p>
+        `,
     } satisfies ContentComponentSchema,
   },
 };
