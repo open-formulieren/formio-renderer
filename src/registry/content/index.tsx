@@ -13,6 +13,7 @@ const DOM_PURIFY_CFG: Config = {
     if (tagName === 'a' && attributeName === 'target') return true;
     return false;
   },
+  FORCE_BODY: true,
 };
 
 export interface FormioContentProps {
