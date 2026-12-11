@@ -16,6 +16,7 @@ import {forwardRef} from 'react';
 import './Button.scss';
 
 type ButtonProps = React.ComponentProps<typeof UtrechtButton>;
+type LinkButtonProps = React.ComponentProps<typeof UtrechtLinkButton>;
 
 /**
  * Higher order component factory to prevent disabled buttons from being removed from
@@ -61,4 +62,25 @@ export const SecondaryActionButton = withAccessibleDisabledProp(
   UtrechtSecondaryActionButton as typeof UtrechtButton
 );
 export const SubtleButton = withAccessibleDisabledProp(UtrechtSubtleButton as typeof UtrechtButton);
-export const LinkButton = withAccessibleDisabledProp(UtrechtLinkButton);
+
+export const LinkButton = forwardRef<HTMLButtonElement, LinkButtonProps>(function WrappedComponent(
+  {disabled, className, onClick, ...props},
+  ref
+) {
+  className = clsx(className, disabled && 'utrecht-link-button--disabled');
+  if (disabled) {
+    onClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      return;
+    };
+  }
+  return (
+    <UtrechtLinkButton
+      className={className}
+      onClick={onClick}
+      aria-disabled={disabled}
+      {...props}
+      ref={ref}
+    />
+  );
+});

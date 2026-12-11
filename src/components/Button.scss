@@ -1,1 +1,16 @@
+@use '@/scss/bem';
 @use '@utrecht/button-css';
+@use '@utrecht/link-button-css';
+
+.utrecht-link-button {
+  @include bem.modifier('html-button') {
+    &[aria-disabled='true'] {
+      &:hover,
+      &:active,
+      &:focus {
+        --_utrecht-link-forced-colors-color: GrayText;
+        --_utrecht-link-state-color: var(--utrecht-link-placeholder-color);
+      }
+    }
+  }
+}
