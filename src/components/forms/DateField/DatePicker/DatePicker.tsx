@@ -5,6 +5,7 @@ import {formatISO, parseISO} from 'date-fns';
 import {useField, useFormikContext} from 'formik';
 import {useId, useState} from 'react';
 import {useIntl} from 'react-intl';
+import type {IntlShape} from 'react-intl';
 
 import {DatePicker, DatePickerRoot, DatePickerTrigger} from '@/components/forms/DatePicker';
 import type DatePickerCalendar from '@/components/forms/DatePickerCalendar';
@@ -87,6 +88,19 @@ interface DatePickerFieldProps {
   afterInput?: React.ReactNode;
 }
 
+const formatTextboxValue = (value: DateValue, intl: IntlShape): string => {
+  if (!value) return '';
+  if (!parseDate(value)) {
+    // The value is not a valid date, so display it as is.
+    return value;
+  }
+  return intl.formatDate(value, {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
+};
+
 /**
  * Implements a form field to select dates.
  *
@@ -114,24 +128,19 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   afterInput,
 }) => {
   const id = useId();
-  const {formatDate, formatMessage} = useIntl();
+  const intl = useIntl();
   const {validateField} = useFormikContext();
   const [{value, onBlur, onChange}, {error, touched}, {setTouched, setValue}] =
     useField<DateValue>(name);
   const dateLocaleMeta = useDateLocaleMeta();
 
-  const formatTextboxValue = (value: Date | string): string =>
-    formatDate(value, {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    });
-  const [textboxValue, setTextboxValue] = useState<string>(value ? formatTextboxValue(value) : '');
+  const [manualInput, setManualInput] = useState<string | null>(null);
+  const textboxValue = manualInput ?? formatTextboxValue(value, intl);
 
   const placeholderMap = {
-    day: formatMessage(PART_PLACEHOLDERS.day),
-    month: formatMessage(PART_PLACEHOLDERS.month),
-    year: formatMessage(PART_PLACEHOLDERS.year),
+    day: intl.formatMessage(PART_PLACEHOLDERS.day),
+    month: intl.formatMessage(PART_PLACEHOLDERS.month),
+    year: intl.formatMessage(PART_PLACEHOLDERS.year),
   };
   const placeholder = dateLocaleMeta.partsOrder
     .map(part => placeholderMap[part])
@@ -181,7 +190,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
                   value={textboxValue}
                   onChange={event => {
                     onChange(event);
-                    setTextboxValue(event.target.value);
+                    setManualInput(event.target.value);
 
                     // Attempt to create a date object using the locale meta. If we were
                     // able to create a date object, format it to an ISO-8601 string and
@@ -199,9 +208,8 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
                     // as the field value. Otherwise, just set the entered value to the field directly.
                     // It's up to the validation libraries to check it.
                     const newValue = date ? formatISO(date, {representation: 'date'}) : value;
-                    const newTextboxValue = date ? formatTextboxValue(date) : value;
                     setValue(newValue);
-                    setTextboxValue(newTextboxValue);
+                    setManualInput(null);
                     onBlur(event);
                   }}
                   className="utrecht-textbox--openforms"
@@ -223,7 +231,6 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
               onCalendarClick={async selectedDate => {
                 const date = parseISO(selectedDate);
                 setValue(formatISO(date, {representation: 'date'}));
-                setTextboxValue(formatTextboxValue(date));
 
                 await setTouched(true);
                 await validateField(name);
