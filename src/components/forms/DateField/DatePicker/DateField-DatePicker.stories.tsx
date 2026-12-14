@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {addDays, subDays} from 'date-fns';
+import {useFormikContext} from 'formik';
 import {expect, fn, userEvent, waitFor, within} from 'storybook/test';
 import {z} from 'zod';
 
@@ -494,6 +495,47 @@ export const ValidateOnBlur: Story = {
       date.blur();
       expect(await canvas.findByText('Always invalid')).toBeVisible();
       expect(date).toHaveAttribute('aria-invalid', 'true');
+    });
+  },
+};
+
+export const DatePickerReflectsExternalUpdates: Story = {
+  decorators: [
+    (Story, {args: {name}}) => {
+      const {setFieldValue} = useFormikContext();
+      return (
+        <>
+          <Story />
+          <PrimaryActionButton
+            type="button"
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.preventDefault();
+              setFieldValue(name, '2025-01-01');
+            }}
+            style={{marginBlockStart: '20px'}}
+          >
+            Alter value
+          </PrimaryActionButton>
+        </>
+      );
+    },
+  ],
+  play: async ({canvasElement, step}) => {
+    const canvas = within(canvasElement);
+    const dateField = canvas.getByLabelText('Date field');
+
+    await step('Assert initial state', () => {
+      expect(dateField).toHaveDisplayValue('');
+    });
+
+    await step('Change form field value from internal trigger', async () => {
+      await userEvent.type(dateField, '14-12-2026');
+      expect(dateField).toHaveDisplayValue('14-12-2026');
+    });
+
+    await step('Change form field value from external trigger', async () => {
+      await userEvent.click(canvas.getByRole('button', {name: 'Alter value'}));
+      expect(dateField).toHaveDisplayValue('1-1-2025');
     });
   },
 };
