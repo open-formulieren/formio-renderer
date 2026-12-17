@@ -71,3 +71,16 @@ export const Link: StoryObj<typeof LinkButton> = {
     return <LinkButton {...args} />;
   },
 };
+
+export const LinkDisabled: StoryObj<typeof LinkButton> = {
+  render: args => {
+    return <LinkButton {...args} />;
+  },
+  args: {
+    disabled: true,
+  },
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('button')).toHaveAttribute('aria-disabled', 'true');
+  },
+};
