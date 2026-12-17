@@ -1,5 +1,63 @@
 # Changes
 
+# 3.0.0 (2026-12-17)
+
+Breaking changes release.
+
+**Breaking changes**
+
+Due to historical reasons, the empty value for `date`, `time`, and `datetime` components was an
+empty string. In this release, we have changed this to be `null` instead. This is more intuitive and
+in line with our Python backend where we work with `None` as an empty value.
+
+We have also combined the `multiple` and `maxNumberOfFiles` properties of `file` component
+definitions into a single `validate.maxLength` property. The component is considered "multiple" if
+the value of the `maxLength` property is greater than 1, or if it is `null`/`undefined`.
+
+**New features**
+
+- [`OF#6622`][OF#6622] Added support for email verification in the `customerProfile` component.
+
+**Bugfixes**
+
+- [`OF#6755`][OF#6755] Fixed incorrect address field "(not required)" suffix being shown on
+  `customerProfile` components that are required when the "use asterisks for required fields" option
+  is disabled.
+- [`OF#6871`][OF#6871] Fixed the `file` upload component rejecting file types that match media types
+  with a wildcard.
+- Fixed the `file` upload component rejecting files with unknown mime types.
+- [`#399`][#399] Fixed `checkbox`/`radio` interaction not retriggering validation immediately, which
+  could lead to confusing disabled submit button states.
+- [`OF#6880`][OF#6880] Fixed `selectboxes` components accidentally displaying parts of the error
+  message when numeric-looking option values are used.
+- Fixed the `softRequiredErrors` component displaying for hidden fields inside `editgrid`
+  components.
+- [`OF#6896`][OF#6896] Fixed confusing validation error messages for empty/too small files.
+- [`SDK#1055`][SDK#1055] Fixed the disabled state of the link button not being accessible.
+- [`OF#6972`][OF#6972] Fixed the `content` component not applying the configured styling.
+
+**Project maintenance**
+
+- [`OF#6563`][OF#6563] Changed the empty value of `date`, `time`, and `datetime` components from an
+  empty string to `null`.
+- [`OF#3627`][OF#3627] Updated the code to work with the new `validate.maxLength` property of `file`
+  components, which replaces the `multiple` and `maxNumberOfFiles` properties.
+- [`OF#6936`][OF#6936] Changed when the Formik field of the `date` component is updated from
+  "on blur" to "on change".
+- Bumped dependencies to their latest (security) releases.
+
+[OF#6563]: https://github.com/open-formulieren/open-forms/issues/6563
+[OF#6622]: https://github.com/open-formulieren/open-forms/issues/6622
+[OF#6755]: https://github.com/open-formulieren/open-forms/issues/6755
+[OF#6871]: https://github.com/open-formulieren/open-forms/issues/6871
+[#399]: https://github.com/open-formulieren/formio-renderer/issues/399
+[OF#6880]: https://github.com/open-formulieren/open-forms/issues/6880
+[OF#6896]: https://github.com/open-formulieren/open-forms/issues/6896
+[OF#3627]: https://github.com/open-formulieren/open-forms/issues/3627
+[SDK#1055]: https://github.com/open-formulieren/open-forms-sdk/issues/1055
+[OF#6936]: https://github.com/open-formulieren/open-forms/issues/6936
+[OF#6972]: https://github.com/open-formulieren/open-forms/issues/6972
+
 ## 2.0.8 (2026-11-24)
 
 Bugfix release.
