@@ -35,6 +35,24 @@ the value of the `maxLength` property is greater than 1, or if it is `null`/`und
 - [`OF#6896`][OF#6896] Fixed confusing validation error messages for empty/too small files.
 - [`SDK#1055`][SDK#1055] Fixed the disabled state of the link button not being accessible.
 - [`OF#6972`][OF#6972] Fixed the `content` component not applying the configured styling.
+- [`OF#6588`][OF#6588] Fixed `editgrid` items showing the 'You must save all rows' error too soon.
+- [`OF#6616`][OF#6616] Fixed the `select` component placeholder not being translated.
+- [`#386`][#386] Fixed tooltips with long content overflowing the page.
+- [`OF#6587`][OF#6587] Fixed components with async plugin validation making excessive API calls.
+- [`OF#6523`][OF#6523] Fixed long `editgrid` item content overflowing the container.
+- [`OF#6606`][OF#6606] Fixed `selectboxes` with (large) integer-like option values degrading the
+  performance, usually experienced as broken `npFamilyMembers` components.
+- [`OF#6605`][OF#6605] Fixed `editgrid` crash when it has `validate.maxLength` set and becomes
+  visible through logic.
+- Fixed compatibility with `react-intl` 10+.
+- [`OF#6499`][OF#6499] Fixed pending file upload state validation errors not being cleared on upload
+  completion.
+- [`OF#6548`][OF#6548] Fixed the "add another" button not being removed when the `editgrid` item
+  limit is reached.
+- [`OF#6501`][OF#6501] Fixed the `softRequiredErrors` component displaying the fieldset label
+  despite the component being configured not to show the header/label.
+- [`OF#6558`][OF#6558] Fixed `customerProfile` validation errors not being cleared properly when
+  entering the missing email or phone number.
 
 **Project maintenance**
 
@@ -42,8 +60,8 @@ the value of the `maxLength` property is greater than 1, or if it is `null`/`und
   empty string to `null`.
 - [`OF#3627`][OF#3627] Updated the code to work with the new `validate.maxLength` property of `file`
   components, which replaces the `multiple` and `maxNumberOfFiles` properties.
-- [`OF#6936`][OF#6936] Changed when the Formik field of the `date` component is updated from
-  "on blur" to "on change".
+- [`OF#6936`][OF#6936] Changed the `date` component to update the field value "on change" instead
+  of "on blur".
 - Bumped dependencies to their latest (security) releases.
 
 [OF#6563]: https://github.com/open-formulieren/open-forms/issues/6563
@@ -57,6 +75,17 @@ the value of the `maxLength` property is greater than 1, or if it is `null`/`und
 [SDK#1055]: https://github.com/open-formulieren/open-forms-sdk/issues/1055
 [OF#6936]: https://github.com/open-formulieren/open-forms/issues/6936
 [OF#6972]: https://github.com/open-formulieren/open-forms/issues/6972
+[OF#6588]: https://github.com/open-formulieren/open-forms/issues/6588
+[OF#6616]: https://github.com/open-formulieren/open-forms/issues/6616
+[#386]: https://github.com/open-formulieren/formio-renderer/issues/386
+[OF#6587]: https://github.com/open-formulieren/open-forms/issues/6587
+[OF#6523]: https://github.com/open-formulieren/open-forms/issues/6523
+[OF#6606]: https://github.com/open-formulieren/open-forms/issues/6606
+[OF#6605]: https://github.com/open-formulieren/open-forms/issues/6605
+[OF#6499]: https://github.com/open-formulieren/open-forms/issues/6499
+[OF#6548]: https://github.com/open-formulieren/open-forms/issues/6548
+[OF#6501]: https://github.com/open-formulieren/open-forms/issues/6501
+[OF#6558]: https://github.com/open-formulieren/open-forms/issues/6558
 
 ## 2.0.8 (2026-11-24)
 
