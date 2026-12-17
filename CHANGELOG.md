@@ -1,6 +1,6 @@
 # Changes
 
-# 3.0.0 (2026-12-17)
+# 3.0.0 (2026-12-18)
 
 Breaking changes release.
 
