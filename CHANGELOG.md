@@ -1,5 +1,23 @@
 # Changes
 
+## 2.0.9 (2026-12-22)
+
+Bugfix release.
+
+- [`OF#6972`][OF#6972] Fixed content component inline-styles being ignored.
+- Upgraded DOMPurify to the latest security release.
+
+[OF#6972]: https://github.com/open-formulieren/open-forms/issues/6972
+
+## 1.8.10 (2026-12-22)
+
+Bugfix release.
+
+- [`OF#6972`][OF#6972] Fixed content component inline-styles being ignored.
+- Upgraded DOMPurify to the latest security release.
+
+[OF#6972]: https://github.com/open-formulieren/open-forms/issues/6972
+
 # 3.0.0 (2026-12-18)
 
 Breaking changes release.
@@ -60,8 +78,8 @@ the value of the `maxLength` property is greater than 1, or if it is `null`/`und
   empty string to `null`.
 - [`OF#3627`][OF#3627] Updated the code to work with the new `validate.maxLength` property of `file`
   components, which replaces the `multiple` and `maxNumberOfFiles` properties.
-- [`OF#6936`][OF#6936] Changed the `date` component to update the field value "on change" instead
-  of "on blur".
+- [`OF#6936`][OF#6936] Changed the `date` component to update the field value "on change" instead of
+  "on blur".
 - Bumped dependencies to their latest (security) releases.
 
 [OF#6563]: https://github.com/open-formulieren/open-forms/issues/6563
