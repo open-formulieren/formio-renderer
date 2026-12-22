@@ -1,5 +1,14 @@
 # Changes
 
+## 2.0.9 (2026-12-22)
+
+Bugfix release.
+
+- [`OF#6972`][OF#6972] Fixed content component inline-styles being ignored.
+- Upgraded DOMPurify to the latest security release.
+
+[OF#6972]: https://github.com/open-formulieren/open-forms/issues/6972
+
 ## 2.0.8 (2026-11-24)
 
 Bugfix release.
