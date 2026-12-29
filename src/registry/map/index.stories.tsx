@@ -16,6 +16,10 @@ export default {
   title: 'Component registry / custom / map',
   component: FormioMap,
   decorators: [withMapLayout, withFormSettingsProvider, withFormik],
+  // The map component is lazy loaded and the (large) chunk can take longer than the
+  // default `findBy*` timeout to load, making the interaction tests flaky. Preloading
+  // it ensures the lazy component resolves immediately during rendering.
+  loaders: [async () => void (await import('@/components/map/LeafletMap'))],
 } satisfies Meta<typeof FormioMap>;
 
 type Story = StoryObj<typeof FormioMap>;
