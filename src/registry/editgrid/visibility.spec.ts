@@ -264,3 +264,70 @@ test('Selectboxes conditionals behave correctly', () => {
 
   expect(updatedValues).toEqual({editgrid: [{selectboxes: {a: true}, textfield: 'foo'}]});
 });
+
+test('Selectboxes conditionals behave correctly in nested editgrid', () => {
+  interface Values extends JSONObject {
+    editgrid: {
+      nested_editgrid: {
+        selectboxes: {a: boolean};
+        textfield?: string;
+      }[];
+    }[];
+  }
+  const component: EditGridComponentSchema = {
+    id: 'editgrid',
+    type: 'editgrid',
+    key: 'editgrid',
+    label: 'editgrid',
+    groupLabel: 'Item',
+    disableAddingRemovingRows: false,
+    components: [
+      {
+        id: 'nested_editgrid',
+        type: 'editgrid',
+        key: 'nested_editgrid',
+        label: 'nested editgrid',
+        groupLabel: 'Nested item',
+        disableAddingRemovingRows: false,
+        components: [
+          {
+            id: 'selectboxes',
+            type: 'selectboxes',
+            key: 'selectboxes',
+            label: 'selectboxes',
+            values: [{value: 'a', label: 'A'}],
+            openForms: {dataSrc: 'manual'},
+          } satisfies SelectboxesComponentSchema,
+          {
+            id: 'textfield',
+            type: 'textfield',
+            key: 'textfield',
+            label: 'textfield',
+            conditional: {
+              show: true,
+              when: 'editgrid.nested_editgrid.selectboxes',
+              eq: 'a',
+            },
+          } satisfies TextFieldComponentSchema,
+        ],
+      },
+    ],
+  };
+
+  const values: Values = {
+    editgrid: [{nested_editgrid: [{selectboxes: {a: true}, textfield: 'foo'}]}],
+  };
+  const initialValues: Values = {editgrid: []};
+  const errors: Errors = {};
+
+  const {updatedValues} = applyVisibility(component, values, errors, {
+    parentHidden: false,
+    initialValues: initialValues,
+    getRegistryEntry,
+    componentsMap: getComponentsMap([component]),
+  });
+
+  expect(updatedValues).toEqual({
+    editgrid: [{nested_editgrid: [{selectboxes: {a: true}, textfield: 'foo'}]}],
+  });
+});
